@@ -7,6 +7,18 @@ Versions are numbered by `scripts/release.sh`.
 
 ## [Unreleased]
 
+## [1.67] - 2026-12-06
+
+### Added
+
+- monitors: add a Binance P2P monitor type
+- monitors: refresh Home on return and lock the type when editing
+- monitors: show each monitor's condition in the Home list
+
+### Changed
+
+- monitors: rename ChainMonitor to Monitor
+
 ## [1.66] - 2026-11-27
 
 ### Added
@@ -553,7 +565,8 @@ Versions are numbered by `scripts/release.sh`.
 
 - Maintenance and internal changes.
 
-[Unreleased]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.66...HEAD
+[Unreleased]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.67...HEAD
+[1.67]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.66...v1.67
 [1.66]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.65...v1.66
 [1.65]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.64...v1.65
 [1.64]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.63...v1.64
