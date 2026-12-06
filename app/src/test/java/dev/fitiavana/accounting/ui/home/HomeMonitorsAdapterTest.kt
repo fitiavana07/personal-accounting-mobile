@@ -79,6 +79,36 @@ class HomeMonitorsAdapterTest {
         )
     }
 
+    private fun conditions(view: View): List<String> {
+        val container = view.findViewById<ViewGroup>(R.id.container_home_monitors_rows)
+        return (0 until container.childCount).map {
+            container.getChildAt(it).findViewById<TextView>(R.id.text_monitor_row_condition).text.toString()
+        }
+    }
+
+    private fun p2pRow(side: String) = MonitorRow(
+        Monitor("p-$side", "USDT", "", "", "Ar", 0, "4500", 15, 1L, Monitor.TYPE_BINANCE_P2P, side),
+        "4480",
+        null
+    )
+
+    @Test
+    fun `a Buy USDT monitor shows its condition as a price comparison`() {
+        assertEquals(listOf("1 USDT < 4,500 Ar"), conditions(bound(listOf(p2pRow("BUY")))))
+    }
+
+    @Test
+    fun `a Sell USDT monitor shows its condition as a price comparison`() {
+        assertEquals(listOf("1 USDT > 4,500 Ar"), conditions(bound(listOf(p2pRow("SELL")))))
+    }
+
+    @Test
+    fun `a DeFi monitor shows its condition as a balance comparison`() {
+        val view = bound(listOf(MonitorRow(row("Vault", "1").monitor.copy(threshold = "1000.5"), "1", null)))
+
+        assertEquals(listOf("> 1,000.5 USDC"), conditions(view))
+    }
+
     @Test
     fun `a monitor without a reading shows a dash`() {
         val view = bound(listOf(row("Vault", null)))

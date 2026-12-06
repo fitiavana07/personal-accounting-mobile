@@ -267,6 +267,9 @@
     <string name="home_shortcut_monitors">Monitors</string>
     <string name="home_monitors_header">Monitors</string>
     <string name="home_monitor_amount">%1$s %2$s</string>
+    <string name="home_monitor_condition_buy">1 USDT &lt; %1$s %2$s</string>
+    <string name="home_monitor_condition_sell">1 USDT &gt; %1$s %2$s</string>
+    <string name="home_monitor_condition_defi">&gt; %1$s %2$s</string>
     <string name="home_monitor_updated">Updated %1$s</string>
     <string name="home_monitor_not_fetched">Not fetched yet</string>
     <string name="home_p2p_header">Binance P2P · USDT/MGA</string>

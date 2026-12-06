@@ -106,7 +106,8 @@ receiver (`goAsync`).
 ## Home
 
 A **Monitors** block after the P2P prices (`ui/home/HomeMonitorsAdapter`): one line per monitor, label and last balance
-with the token (`1,234.5 USDC`), `–` before the first reading, and under the label when it was last read: "Updated
+with the token (`1,234.5 USDC`), `–` before the first reading, and under the label its condition ("1 USDT < 4,500 Ar" for Buy USDT, "1 USDT > 4,500 Ar" for Sell USDT, "> 1,000.5 USDC"
+for a DeFi balance) and when it was last read: "Updated
 14:32" for a reading from today, "Updated 11/1/26, 14:32" for an older one, "Not fetched yet" before the first one.
 That is the time of the last **successful** fetch (`MonitorState.lastCheckedAt`), so after a failed fetch the old time
 stays, which shows the balance is stale. It is hidden when there is no monitor. Tapping its

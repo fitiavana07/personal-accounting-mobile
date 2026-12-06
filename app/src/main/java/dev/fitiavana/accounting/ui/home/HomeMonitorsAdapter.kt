@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import dev.fitiavana.accounting.R
 import dev.fitiavana.accounting.features.monitors.MonitorAmount
 import dev.fitiavana.accounting.features.monitors.MonitorRow
+import dev.fitiavana.accounting.network.p2p.P2pSide
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
@@ -55,6 +56,14 @@ class HomeMonitorsAdapter(
                     MonitorAmount.format(row.lastBalance)
                         ?.let { container.context.getString(R.string.home_monitor_amount, it, row.monitor.tokenSymbol) }
                         ?: PLACEHOLDER
+                line.findViewById<TextView>(R.id.text_monitor_row_condition).text = container.context.getString(
+                    when (row.monitor.p2pSide) {
+                        P2pSide.BUY -> R.string.home_monitor_condition_buy
+                        P2pSide.SELL -> R.string.home_monitor_condition_sell
+                        null -> R.string.home_monitor_condition_defi
+                    },
+                    MonitorAmount.format(row.monitor.thresholdValue), row.monitor.tokenSymbol
+                )
                 line.findViewById<TextView>(R.id.text_monitor_row_updated).text =
                     row.lastCheckedAt?.let { container.context.getString(R.string.home_monitor_updated, formatTime(it)) }
                         ?: container.context.getString(R.string.home_monitor_not_fetched)
