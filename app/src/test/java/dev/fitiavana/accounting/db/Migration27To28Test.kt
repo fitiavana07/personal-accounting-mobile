@@ -139,6 +139,20 @@ class Migration27To28Test {
     }
 
     @Test
+    fun `existing monitors become DeFi monitors without a side`() {
+        val db = version27Database()
+        insertOldMonitor(db)
+
+        AppDatabase.MIGRATION_27_28.migrate(db)
+
+        db.query("SELECT type, side FROM monitors").use { c ->
+            c.moveToFirst()
+            assertEquals("DEFI", c.getString(0))
+            assertTrue(c.isNull(1))
+        }
+    }
+
+    @Test
     fun `the sync version of a monitor moves to the new kind and other kinds are untouched`() {
         val db = version27Database()
         insertOldMonitor(db)

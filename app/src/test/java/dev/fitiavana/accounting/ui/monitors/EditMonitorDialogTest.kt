@@ -9,6 +9,7 @@ import com.google.android.material.textfield.TextInputLayout
 import dev.fitiavana.accounting.R
 import dev.fitiavana.accounting.features.monitors.Monitor
 import dev.fitiavana.accounting.network.evm.Erc20Codec
+import dev.fitiavana.accounting.network.p2p.P2pSide
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -81,6 +82,85 @@ class EditMonitorDialogTest {
             MonitorForm("Acres 40 available", vault, Erc20Codec.BASE_USDC, "0", 30),
             saved
         )
+    }
+
+    private fun AlertDialog.visible(id: Int) = findViewById<android.view.View>(id)!!.isShown
+
+    private fun AlertDialog.condition() = findViewById<android.widget.TextView>(R.id.text_monitor_condition)!!.text.toString()
+
+    private val p2pMonitor = Monitor(
+        "p", "Buy low", "", "", "Ar", 0, "4500", 30, 1L, Monitor.TYPE_BINANCE_P2P, "SELL"
+    )
+
+    @Test
+    fun `a new monitor is a DeFi monitor showing its address fields and no P2P fields`() {
+        val dialog = show(null)
+
+        assertEquals(R.id.radio_monitor_type_defi, dialog.findViewById<RadioGroup>(R.id.group_monitor_type)!!.checkedRadioButtonId)
+        assertTrue(dialog.visible(R.id.layout_monitor_holder))
+        assertTrue(dialog.visible(R.id.layout_monitor_token))
+        assertFalse(dialog.visible(R.id.group_monitor_side))
+        assertFalse(dialog.visible(R.id.text_monitor_condition))
+    }
+
+    @Test
+    fun `choosing Binance P2P hides the address fields and shows the side with its fixed condition`() {
+        val dialog = show(null)
+
+        dialog.findViewById<RadioGroup>(R.id.group_monitor_type)!!.check(R.id.radio_monitor_type_p2p)
+
+        assertFalse(dialog.visible(R.id.layout_monitor_holder))
+        assertFalse(dialog.visible(R.id.layout_monitor_token))
+        assertTrue(dialog.visible(R.id.group_monitor_side))
+        assertTrue(dialog.visible(R.id.text_monitor_condition))
+        assertEquals(R.id.radio_monitor_side_buy, dialog.findViewById<RadioGroup>(R.id.group_monitor_side)!!.checkedRadioButtonId)
+        assertEquals(context.getString(R.string.monitor_condition_buy), dialog.condition())
+    }
+
+    @Test
+    fun `the condition follows the chosen side`() {
+        val dialog = show(null)
+        dialog.findViewById<RadioGroup>(R.id.group_monitor_type)!!.check(R.id.radio_monitor_type_p2p)
+
+        dialog.findViewById<RadioGroup>(R.id.group_monitor_side)!!.check(R.id.radio_monitor_side_sell)
+        assertEquals(context.getString(R.string.monitor_condition_sell), dialog.condition())
+
+        dialog.findViewById<RadioGroup>(R.id.group_monitor_side)!!.check(R.id.radio_monitor_side_buy)
+        assertEquals(context.getString(R.string.monitor_condition_buy), dialog.condition())
+    }
+
+    @Test
+    fun `editing a P2P monitor shows its type, side and threshold`() {
+        val dialog = show(p2pMonitor)
+
+        assertEquals(R.id.radio_monitor_type_p2p, dialog.findViewById<RadioGroup>(R.id.group_monitor_type)!!.checkedRadioButtonId)
+        assertEquals(R.id.radio_monitor_side_sell, dialog.findViewById<RadioGroup>(R.id.group_monitor_side)!!.checkedRadioButtonId)
+        assertEquals("4500", dialog.text(R.id.input_monitor_threshold))
+        assertEquals(context.getString(R.string.monitor_condition_sell), dialog.condition())
+        assertFalse(dialog.visible(R.id.layout_monitor_holder))
+    }
+
+    @Test
+    fun `saving a P2P monitor hands the type, side and threshold to the callback`() {
+        val dialog = show(null)
+        dialog.type(R.id.input_monitor_label, "Sell high")
+        dialog.findViewById<RadioGroup>(R.id.group_monitor_type)!!.check(R.id.radio_monitor_type_p2p)
+        dialog.findViewById<RadioGroup>(R.id.group_monitor_side)!!.check(R.id.radio_monitor_side_sell)
+        dialog.type(R.id.input_monitor_threshold, "4700")
+
+        dialog.save()
+
+        assertEquals(MonitorForm("Sell high", "", "", "4700", 15, Monitor.TYPE_BINANCE_P2P, P2pSide.SELL), saved)
+    }
+
+    @Test
+    fun `a threshold error on a P2P monitor asks for a whole number`() {
+        val dialog = show(p2pMonitor)
+        dialog.save()
+
+        done!!.invoke(MonitorSaveError.THRESHOLD)
+
+        assertEquals(context.getString(R.string.error_monitor_price_threshold), dialog.error(R.id.layout_monitor_threshold))
     }
 
     @Test

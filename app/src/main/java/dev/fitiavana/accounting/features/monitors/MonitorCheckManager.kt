@@ -2,6 +2,8 @@ package dev.fitiavana.accounting.features.monitors
 
 import dev.fitiavana.accounting.network.evm.Erc20BalanceFetcher
 import dev.fitiavana.accounting.network.evm.RpcException
+import dev.fitiavana.accounting.network.p2p.P2pSide
+import java.io.IOException
 import java.math.BigDecimal
 
 /** Arms (and disarms) the single alarm that triggers the next monitor check. */
@@ -10,13 +12,19 @@ interface MonitorScheduler {
     fun cancel()
 }
 
-/** Tells the user a monitor's balance went above its threshold. */
+/** The best Binance P2P USDT price of a side in [Monitor.P2P_UNIT], null when there are no ads. */
+fun interface P2pPriceSource {
+    @Throws(IOException::class)
+    fun topPrice(side: P2pSide): Double?
+}
+
+/** Tells the user a monitor crossed its threshold. */
 interface MonitorNotifier {
     fun notifyFired(fired: FiredMonitor)
 }
 
 /**
- * A monitor with the last balance read for it, in token units, and when it was read (epoch millis).
+ * A monitor with the last balance read for it (in token units, or the P2P price), and when it was read (epoch millis).
  * Both are null if none was read yet; a failed fetch leaves them at the last successful reading.
  */
 data class MonitorRow(val monitor: Monitor, val lastBalance: String?, val lastCheckedAt: Long? = null)
@@ -30,6 +38,7 @@ data class MonitorRow(val monitor: Monitor, val lastBalance: String?, val lastCh
 class MonitorCheckManager(
     private val repository: MonitorRepository,
     private val fetcher: Erc20BalanceFetcher,
+    private val p2pPrices: P2pPriceSource,
     private val notifier: MonitorNotifier,
     private val scheduler: MonitorScheduler,
     private val clock: () -> Long = System::currentTimeMillis
@@ -46,8 +55,7 @@ class MonitorCheckManager(
         for (monitor in monitors) {
             if (!force && !MonitorEvaluator.isDue(monitor, states[monitor.id], now)) continue
             try {
-                balances[monitor.id] =
-                    fetcher.fetchBalance(monitor.holderAddress, monitor.tokenAddress, monitor.tokenDecimals)
+                balances[monitor.id] = fetchValue(monitor) ?: continue
             } catch (e: RpcException.NoNetwork) {
                 break
             } catch (e: Exception) {
@@ -58,6 +66,16 @@ class MonitorCheckManager(
         // Saved before notifying, so a crash in between cannot notify the same crossing twice.
         if (result.states.isNotEmpty()) repository.saveStates(result.states)
         result.fired.forEach { notifier.notifyFired(it) }
+    }
+
+    /** A DeFi monitor's balance or a P2P monitor's top price; null when a P2P side has no ads. */
+    private fun fetchValue(monitor: Monitor): BigDecimal? {
+        val side = monitor.p2pSide
+            ?: return fetcher.fetchBalance(monitor.holderAddress, monitor.tokenAddress, monitor.tokenDecimals)
+        // 4480.0 -> 4480 (scale 0, never 4.48E+3), so the amount reads and compares like a typed one.
+        return p2pPrices.topPrice(side)?.let {
+            BigDecimal.valueOf(it).stripTrailingZeros().let { price -> if (price.scale() < 0) price.setScale(0) else price }
+        }
     }
 
     /** Every monitor with its last known balance, from the saved states: no network. */

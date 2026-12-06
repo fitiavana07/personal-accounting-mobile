@@ -134,6 +134,66 @@ class MonitorEvaluatorTest {
         assertEquals(base.signature, base.copy(label = "renamed", intervalMinutes = 30).signature)
     }
 
+    private fun p2p(side: String, threshold: String) = Monitor(
+        id = "p", label = "USDT", holderAddress = "", tokenAddress = "", tokenSymbol = Monitor.P2P_UNIT,
+        tokenDecimals = 0, threshold = threshold, intervalMinutes = 15, createdAt = 1L,
+        type = Monitor.TYPE_BINANCE_P2P, side = side
+    )
+
+    @Test
+    fun `a buy monitor fires when the price is less than the threshold`() {
+        val m = p2p("BUY", "4500")
+
+        val result = evaluate(m, "4480")
+
+        assertEquals(listOf(FiredMonitor(m, BigDecimal("4480"))), result.fired)
+        assertEquals(false, result.states.single().armed)
+    }
+
+    @Test
+    fun `a buy monitor does not fire at or above the threshold`() {
+        val m = p2p("BUY", "4500")
+
+        assertTrue(evaluate(m, "4500").fired.isEmpty())
+        assertTrue(evaluate(m, "4600").fired.isEmpty())
+        assertEquals(true, evaluate(m, "4600").states.single().armed)
+    }
+
+    @Test
+    fun `a buy monitor fires once then re-arms when the price is back at the threshold`() {
+        val m = p2p("BUY", "4500")
+
+        assertTrue(evaluate(m, "4400", state(m, armed = false)).fired.isEmpty())
+        assertEquals(false, evaluate(m, "4400", state(m, armed = false)).states.single().armed)
+        assertEquals(true, evaluate(m, "4500", state(m, armed = false)).states.single().armed)
+        assertEquals(1, evaluate(m, "4400", state(m, armed = true)).fired.size)
+    }
+
+    @Test
+    fun `a sell monitor fires when the price is greater than the threshold`() {
+        val m = p2p("SELL", "4600")
+
+        assertEquals(1, evaluate(m, "4650").fired.size)
+        assertTrue(evaluate(m, "4600").fired.isEmpty())
+        assertTrue(evaluate(m, "4500").fired.isEmpty())
+    }
+
+    @Test
+    fun `the signature of a P2P monitor depends on its side and threshold only`() {
+        val base = p2p("BUY", "4500")
+
+        assertTrue(base.signature != base.copy(side = "SELL").signature)
+        assertTrue(base.signature != base.copy(threshold = "4400").signature)
+        assertEquals(base.signature, base.copy(label = "renamed", intervalMinutes = 30).signature)
+    }
+
+    @Test
+    fun `the signature of a DeFi monitor is unchanged by the types`() {
+        val m = monitor("0.5")
+
+        assertEquals("${m.holderAddress}|${m.tokenAddress}|0.5", m.signature)
+    }
+
     @Test
     fun `a monitor is due once its interval has elapsed since the last check`() {
         val m = monitor().copy(intervalMinutes = 30)

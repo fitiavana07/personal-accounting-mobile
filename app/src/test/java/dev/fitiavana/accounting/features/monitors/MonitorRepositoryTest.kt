@@ -5,6 +5,7 @@ import dev.fitiavana.accounting.db.inMemoryDatabase
 import dev.fitiavana.accounting.features.sync.ChangeTracker
 import dev.fitiavana.accounting.features.sync.RecordKey
 import dev.fitiavana.accounting.features.sync.SyncKind
+import dev.fitiavana.accounting.network.p2p.P2pSide
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -55,6 +56,29 @@ class MonitorRepositoryTest {
         assertEquals("Acres 40 available", monitor.label)
         assertEquals(1_000L, monitor.createdAt)
         assertEquals(false, meta.getValue(key(monitor.id)).deleted)
+    }
+
+    @Test
+    fun `creating a P2P monitor stores its side and threshold with no address or token`() {
+        val monitor = repository.createP2p("Buy low", P2pSide.BUY, "4500", 30)
+
+        assertEquals(monitor, repository.get(monitor.id))
+        assertEquals(Monitor.TYPE_BINANCE_P2P, monitor.type)
+        assertEquals("BUY", monitor.side)
+        assertEquals("4500", monitor.threshold)
+        assertEquals(30, monitor.intervalMinutes)
+        assertEquals("", monitor.holderAddress)
+        assertEquals("", monitor.tokenAddress)
+        assertEquals(Monitor.P2P_UNIT, monitor.tokenSymbol)
+        assertEquals(false, meta.getValue(key(monitor.id)).deleted)
+    }
+
+    @Test
+    fun `a DeFi monitor is created with the DeFi type and no side`() {
+        val monitor = create()
+
+        assertEquals(Monitor.TYPE_DEFI, monitor.type)
+        assertNull(monitor.side)
     }
 
     @Test

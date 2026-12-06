@@ -145,6 +145,29 @@ class MonitorAlarmTest {
         assertEquals(MainActivity::class.java.name, intent.component?.className)
     }
 
+    private fun firedP2p(side: String, price: String) = FiredMonitor(
+        Monitor("p1", "USDT deal", "", "", "Ar", 0, "4500", 15, 1L, Monitor.TYPE_BINANCE_P2P, side),
+        BigDecimal(price)
+    )
+
+    @Test
+    fun `a fired Buy USDT monitor notifies the price and that it is below the threshold`() {
+        AndroidMonitorNotifier(context).notifyFired(firedP2p("BUY", "4480"))
+
+        val notification = shadowOf(notificationManager).allNotifications.single()
+        assertEquals("USDT deal: 4,480 Ar", shadowOf(notification).contentTitle.toString())
+        assertEquals("Buy USDT below 4,500 Ar", shadowOf(notification).contentText.toString())
+    }
+
+    @Test
+    fun `a fired Sell USDT monitor notifies the price and that it is above the threshold`() {
+        AndroidMonitorNotifier(context).notifyFired(firedP2p("SELL", "4650"))
+
+        val notification = shadowOf(notificationManager).allNotifications.single()
+        assertEquals("USDT deal: 4,650 Ar", shadowOf(notification).contentTitle.toString())
+        assertEquals("Sell USDT above 4,500 Ar", shadowOf(notification).contentText.toString())
+    }
+
     @Test
     fun `each monitor has its own notification on its own channel, and a repeat replaces it`() {
         val notifier = AndroidMonitorNotifier(context)

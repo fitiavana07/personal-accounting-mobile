@@ -82,7 +82,8 @@ class Migration24To25Test {
         val room = generated.openHelper.writableDatabase
         // Version 28 renamed the tables; the columns and foreign key are unchanged.
         for ((table, roomTable) in listOf("chain_monitors" to "monitors", "chain_monitor_states" to "monitor_states")) {
-            val expected = columns(room, roomTable)
+            // Version 28 added the type and side columns, which the version 25 tables do not have.
+            val expected = columns(room, roomTable).filter { it[0] != "type" && it[0] != "side" }
             assertEquals(table, true, expected.isNotEmpty())
             assertEquals(table, expected, columns(db, table))
             assertEquals(table, foreignKeys(room, roomTable).map { it.drop(1) }, foreignKeys(db, table).map { it.drop(1) })

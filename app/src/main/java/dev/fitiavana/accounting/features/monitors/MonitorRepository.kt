@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import dev.fitiavana.accounting.features.sync.ChangeTracker
 import dev.fitiavana.accounting.features.sync.RecordKey
 import dev.fitiavana.accounting.features.sync.SyncKind
+import dev.fitiavana.accounting.network.p2p.P2pSide
 import java.util.UUID
 
 /** Saves, lists and deletes monitors. Writes are synchronous: use them off the main thread. */
@@ -36,6 +37,16 @@ class MonitorRepository(
         val monitor = Monitor(
             idGenerator(), label, holderAddress, tokenAddress, tokenSymbol, tokenDecimals,
             threshold, intervalMinutes, clock()
+        )
+        save(monitor)
+        return monitor
+    }
+
+    /** A Binance P2P monitor: the address and token columns are unused, [Monitor.P2P_UNIT] is the unit. */
+    fun createP2p(label: String, side: P2pSide, threshold: String, intervalMinutes: Int): Monitor {
+        val monitor = Monitor(
+            idGenerator(), label, "", "", Monitor.P2P_UNIT, 0, threshold, intervalMinutes, clock(),
+            Monitor.TYPE_BINANCE_P2P, side.name
         )
         save(monitor)
         return monitor

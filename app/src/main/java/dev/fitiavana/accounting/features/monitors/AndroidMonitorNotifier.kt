@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import dev.fitiavana.accounting.MainActivity
 import dev.fitiavana.accounting.R
+import dev.fitiavana.accounting.network.p2p.P2pSide
 
 /**
  * Posts one notification per fired monitor. Tapping it opens the app. Posted from
@@ -45,7 +46,11 @@ class AndroidMonitorNotifier(context: Context) : MonitorNotifier {
             )
             .setContentText(
                 appContext.getString(
-                    R.string.monitor_notification_text,
+                    when (monitor.p2pSide) {
+                        P2pSide.BUY -> R.string.monitor_notification_text_buy
+                        P2pSide.SELL -> R.string.monitor_notification_text_sell
+                        null -> R.string.monitor_notification_text
+                    },
                     MonitorAmount.format(monitor.thresholdValue), monitor.tokenSymbol
                 )
             )

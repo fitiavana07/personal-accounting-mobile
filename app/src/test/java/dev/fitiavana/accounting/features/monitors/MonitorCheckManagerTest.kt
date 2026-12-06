@@ -6,6 +6,7 @@ import dev.fitiavana.accounting.features.sync.ChangeTracker
 import dev.fitiavana.accounting.network.evm.Erc20BalanceFetcher
 import dev.fitiavana.accounting.network.evm.RpcException
 import dev.fitiavana.accounting.network.evm.TokenInfo
+import dev.fitiavana.accounting.network.p2p.P2pSide
 import java.io.IOException
 import java.math.BigDecimal
 import org.junit.After
@@ -39,6 +40,17 @@ class MonitorCheckManagerTest {
         override fun fetchTokenInfo(token: String) = TokenInfo("USDC", 6)
     }
 
+    private class FakeP2pPrices : P2pPriceSource {
+        val prices = mutableMapOf<P2pSide, Any?>() // side -> Double, null (no ads) or Exception
+        val fetched = mutableListOf<P2pSide>()
+        override fun topPrice(side: P2pSide): Double? {
+            fetched += side
+            val answer = prices[side]
+            if (answer is Exception) throw answer
+            return answer as Double?
+        }
+    }
+
     private class FakeNotifier : MonitorNotifier {
         val fired = mutableListOf<FiredMonitor>()
         var onNotify: () -> Unit = {}
@@ -63,6 +75,7 @@ class MonitorCheckManagerTest {
     private lateinit var db: AppDatabase
     private lateinit var repository: MonitorRepository
     private val fetcher = FakeFetcher()
+    private val p2pPrices = FakeP2pPrices()
     private val notifier = FakeNotifier()
     private val scheduler = FakeScheduler()
     private var now = 10_000_000L
@@ -76,7 +89,7 @@ class MonitorCheckManagerTest {
             db.monitorDao(), ChangeTracker.forDatabase(db, "dev") { now },
             clock = { now }, idGenerator = { "m${ids++}" }
         )
-        manager = MonitorCheckManager(repository, fetcher, notifier, scheduler) { now }
+        manager = MonitorCheckManager(repository, fetcher, p2pPrices, notifier, scheduler) { now }
     }
 
     @After
@@ -101,6 +114,59 @@ class MonitorCheckManagerTest {
         assertEquals(false, state.armed)
         assertEquals("12.5", state.lastBalance)
         assertEquals(now, state.lastCheckedAt)
+    }
+
+    @Test
+    fun `a buy monitor notifies when the top buy price is below its threshold`() {
+        val m = repository.createP2p("Buy low", P2pSide.BUY, "4500", 15)
+        p2pPrices.prices[P2pSide.BUY] = 4480.0
+
+        manager.check()
+
+        assertEquals(listOf(FiredMonitor(m, BigDecimal("4480"))), notifier.fired)
+        assertEquals(listOf(P2pSide.BUY), p2pPrices.fetched)
+        assertTrue(fetcher.fetched.isEmpty())
+        assertEquals("4480", repository.getStatesSync().single().lastBalance)
+    }
+
+    @Test
+    fun `a sell monitor notifies when the top sell price is above its threshold`() {
+        repository.createP2p("Sell high", P2pSide.SELL, "4600", 15)
+        p2pPrices.prices[P2pSide.SELL] = 4590.0
+        manager.check()
+        assertTrue(notifier.fired.isEmpty())
+
+        now += 15 * minute
+        p2pPrices.prices[P2pSide.SELL] = 4650.0
+        manager.check()
+
+        assertEquals(1, notifier.fired.size)
+        assertEquals(listOf(P2pSide.SELL, P2pSide.SELL), p2pPrices.fetched)
+    }
+
+    @Test
+    fun `a P2P monitor without ads or with a failed fetch stays untouched`() {
+        repository.createP2p("No ads", P2pSide.BUY, "4500", 15)
+        val failing = repository.createP2p("Failing", P2pSide.SELL, "4500", 15)
+        p2pPrices.prices[P2pSide.BUY] = null
+        p2pPrices.prices[P2pSide.SELL] = IOException("boom")
+
+        manager.check()
+
+        assertTrue(notifier.fired.isEmpty())
+        assertTrue(repository.getStatesSync().none { it.monitorId == failing.id })
+    }
+
+    @Test
+    fun `DeFi and P2P monitors are checked together`() {
+        val defi = monitor()
+        val p2p = repository.createP2p("Buy low", P2pSide.BUY, "4500", 15)
+        balance(holderA, "3")
+        p2pPrices.prices[P2pSide.BUY] = 4400.0
+
+        manager.check()
+
+        assertEquals(setOf(defi.id, p2p.id), notifier.fired.map { it.monitor.id }.toSet())
     }
 
     @Test

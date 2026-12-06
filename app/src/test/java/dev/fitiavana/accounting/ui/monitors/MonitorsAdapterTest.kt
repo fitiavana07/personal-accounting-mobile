@@ -22,7 +22,11 @@ class MonitorsAdapterTest {
         "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "USDC", 6, "1000.5", 30, 1L
     )
 
-    private fun bind(clicked: MutableList<Monitor> = mutableListOf(), deleted: MutableList<Monitor> = mutableListOf()): MonitorsAdapter.ViewHolder {
+    private fun bind(
+        clicked: MutableList<Monitor> = mutableListOf(),
+        deleted: MutableList<Monitor> = mutableListOf(),
+        monitor: Monitor = this.monitor
+    ): MonitorsAdapter.ViewHolder {
         val context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.Theme_Accounting)
         val adapter = MonitorsAdapter(onClick = { clicked += it }, onDelete = { deleted += it })
         adapter.submit(listOf(monitor))
@@ -40,6 +44,34 @@ class MonitorsAdapterTest {
         assertTrue(condition, condition.contains("1,000.5 USDC"))
         assertTrue(condition, condition.contains("30"))
         assertEquals("0xB99B…7Cf5", view.findViewById<TextView>(R.id.text_monitor_holder).text.toString())
+    }
+
+    private fun p2p(side: String) = Monitor(
+        "p", "Buy low", "", "", "Ar", 0, "4500", 15, 1L, Monitor.TYPE_BINANCE_P2P, side
+    )
+
+    @Test
+    fun `a Buy USDT card says below and has no holder address`() {
+        val view = bind(monitor = p2p("BUY")).itemView
+
+        val condition = view.findViewById<TextView>(R.id.text_monitor_condition).text.toString()
+        assertEquals("Buy USDT below 4,500 Ar · every 15 min", condition)
+        assertEquals(android.view.View.GONE, view.findViewById<TextView>(R.id.text_monitor_holder).visibility)
+    }
+
+    @Test
+    fun `a Sell USDT card says above`() {
+        val view = bind(monitor = p2p("SELL")).itemView
+
+        val condition = view.findViewById<TextView>(R.id.text_monitor_condition).text.toString()
+        assertEquals("Sell USDT above 4,500 Ar · every 15 min", condition)
+    }
+
+    @Test
+    fun `a DeFi card shows its holder address`() {
+        val view = bind().itemView
+
+        assertEquals(android.view.View.VISIBLE, view.findViewById<TextView>(R.id.text_monitor_holder).visibility)
     }
 
     @Test

@@ -395,9 +395,19 @@
     <string name="alert_notification_text_below">Crossed below %1$s</string>
     <!-- Monitors -->
     <string name="title_monitors">Monitors</string>
-    <string name="monitors_empty">No monitors yet. Add one to be notified when a contract\'s token balance on Base goes above an amount.</string>
+    <string name="monitors_empty">No monitors yet. Add one to be notified when a contract\'s token balance on Base goes above an amount, or when the Binance P2P USDT price crosses an amount.</string>
     <string name="monitors_add">Add monitor</string>
     <string name="monitor_item_condition">Above %1$s %2$s · every %3$d min</string>
+    <string name="monitor_item_condition_buy">Buy USDT below %1$s %2$s · every %3$d min</string>
+    <string name="monitor_item_condition_sell">Sell USDT above %1$s %2$s · every %3$d min</string>
+    <string name="monitor_type_defi">DeFi</string>
+    <string name="monitor_type_p2p">Binance P2P</string>
+    <string name="monitor_side_buy">Buy USDT</string>
+    <string name="monitor_side_sell">Sell USDT</string>
+    <string name="monitor_condition_buy">Notifies when the price is less than the amount</string>
+    <string name="monitor_condition_sell">Notifies when the price is greater than the amount</string>
+    <string name="monitor_field_price_threshold">Price (Ar per USDT)</string>
+    <string name="monitor_price_threshold_helper">A whole number of Ar</string>
     <string name="dialog_edit_monitor_title_new">New monitor</string>
     <string name="dialog_edit_monitor_title_edit">Edit monitor</string>
     <string name="monitor_field_label">Label</string>
@@ -413,6 +423,7 @@
     <string name="error_monitor_holder">Enter an address: 0x followed by 40 hexadecimal digits</string>
     <string name="error_monitor_token">Enter an address: 0x followed by 40 hexadecimal digits</string>
     <string name="error_monitor_threshold">Enter a number, 0 or more</string>
+    <string name="error_monitor_price_threshold">Enter a whole number, 0 or more</string>
     <string name="error_monitor_not_a_token">This address is not an ERC-20 token on Base</string>
     <string name="error_monitor_no_network">No connection: the token could not be read</string>
     <string name="error_monitor_failed">The token could not be read. Try again.</string>
@@ -422,6 +433,8 @@
     <string name="monitor_notification_channel">Monitors</string>
     <string name="monitor_notification_title">%1$s: %2$s %3$s</string>
     <string name="monitor_notification_text">Above %1$s %2$s</string>
+    <string name="monitor_notification_text_buy">Buy USDT below %1$s %2$s</string>
+    <string name="monitor_notification_text_sell">Sell USDT above %1$s %2$s</string>
 
     <!-- Bank accounts -->
     <string name="home_shortcut_bank_accounts">Bank accounts</string>

@@ -383,6 +383,30 @@ class BackupRepositoryTest {
     }
 
     @Test
+    fun `restore reads a monitor saved before there were types as a DeFi monitor`() {
+        val json = JSONObject(repository.export())
+        json.getJSONArray("monitors").getJSONObject(0).apply {
+            remove("type")
+            remove("side")
+        }
+
+        val result = repository.restore(json.toString())
+
+        assertTrue(result is RestoreResult.Success)
+        verify(monitorDao).insertAll(listOf(monitor.copy(type = Monitor.TYPE_DEFI, side = null)))
+    }
+
+    @Test
+    fun `a P2P monitor keeps its type and side through export and restore`() {
+        val p2p = monitor.copy(type = Monitor.TYPE_BINANCE_P2P, side = "SELL")
+        whenever(monitorDao.getAllSync()).thenReturn(listOf(p2p))
+
+        repository.restore(repository.export())
+
+        verify(monitorDao).insertAll(listOf(p2p))
+    }
+
+    @Test
     fun `restore reads the monitors of a backup made under the old chainMonitors key`() {
         val json = JSONObject(repository.export())
         json.put("chainMonitors", json.remove("monitors"))

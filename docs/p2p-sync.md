@@ -117,7 +117,9 @@ Schema version 27 adds the nullable `transactions.exchange_rate` (`MIGRATION_26_
 schema 26 and 27 refuse to sync until both are updated.
 Schema version 28 renames the chain monitors to monitors (`MIGRATION_27_28`): tables `monitors` /
 `monitor_states`, `SyncKind.MONITOR` (the `sync_meta` rows are rewritten), and the `monitors` key in the sync
-and backup JSON. A restore still reads the old `chainMonitors` backup key. Peers on schema 27 and 28 refuse to
+and backup JSON, and adds `monitors.type` (default `DEFI`) and the nullable `monitors.side` (the monitor row JSON
+gains `type` and `side`; a row without them is a DeFi monitor). A restore still reads the old `chainMonitors`
+backup key. Peers on schema 27 and 28 refuse to
 sync until both are updated.
 
 ## Where each part lives (`features/sync/`, UI in `ui/sync/`)

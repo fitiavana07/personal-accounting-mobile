@@ -60,6 +60,30 @@ class P2pPriceRepositoryTest {
     }
 
     @Test
+    fun `the top price of one side fetches only that side with the selected filter`() {
+        store.selected = "Mvola"
+        val fetcher = FakeFetcher({ side, _ -> if (side == P2pSide.BUY) ads(4600.0, 4601.0) else ads(4500.0) })
+        val repo = P2pPriceRepository(fetcher, store)
+
+        assertEquals(4600.0, repo.fetchTopPrice(P2pSide.BUY)!!, 0.0)
+        assertEquals(listOf(P2pSide.BUY to "Mvola"), fetcher.priceCalls)
+    }
+
+    @Test
+    fun `the top price is null when the side has no ads`() {
+        val repo = P2pPriceRepository(FakeFetcher({ _, _ -> emptyList() }), store)
+
+        assertNull(repo.fetchTopPrice(P2pSide.SELL))
+    }
+
+    @Test(expected = IOException::class)
+    fun `the top price lets a failed fetch through so the caller can retry later`() {
+        val repo = P2pPriceRepository(FakeFetcher({ _, _ -> throw IOException("boom") }), store)
+
+        repo.fetchTopPrice(P2pSide.BUY)
+    }
+
+    @Test
     fun `a failing side is null and does not affect the other`() {
         val repo = P2pPriceRepository(
             FakeFetcher({ side, _ -> if (side == P2pSide.BUY) throw IOException("boom") else ads(4500.0) }),

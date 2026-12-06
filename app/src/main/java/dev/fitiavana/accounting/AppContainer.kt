@@ -13,6 +13,7 @@ import dev.fitiavana.accounting.features.monitors.AndroidMonitorNotifier
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountRepository
 import dev.fitiavana.accounting.features.monitors.MonitorCheckManager
 import dev.fitiavana.accounting.features.monitors.MonitorRepository
+import dev.fitiavana.accounting.features.monitors.P2pPriceSource
 import dev.fitiavana.accounting.network.evm.HttpErc20BalanceFetcher
 import dev.fitiavana.accounting.features.backup.AlarmManagerBackupScheduler
 import dev.fitiavana.accounting.features.backup.AutoBackupManager
@@ -106,12 +107,6 @@ class AppContainer private constructor(context: Context) {
     val monitorRepository = MonitorRepository(database.monitorDao(), changeTracker)
     val bankAccountRepository = BankAccountRepository(database.bankAccountDao(), changeTracker)
     val erc20BalanceFetcher = HttpErc20BalanceFetcher(client = httpClient)
-    val monitorCheckManager = MonitorCheckManager(
-        monitorRepository,
-        erc20BalanceFetcher,
-        AndroidMonitorNotifier(context),
-        AlarmManagerMonitorScheduler(context)
-    )
     val cexPriceRepository = CexPriceRepository(
         HttpCexPriceFetcher.createAll(httpClient),
         SharedPreferencesCexPairStore(
@@ -123,6 +118,13 @@ class AppContainer private constructor(context: Context) {
         SharedPreferencesP2pFilterStore(
             context.getSharedPreferences(SharedPreferencesP2pFilterStore.PREFS_NAME, Context.MODE_PRIVATE)
         )
+    )
+    val monitorCheckManager = MonitorCheckManager(
+        monitorRepository,
+        erc20BalanceFetcher,
+        P2pPriceSource { side -> p2pPriceRepository.fetchTopPrice(side) },
+        AndroidMonitorNotifier(context),
+        AlarmManagerMonitorScheduler(context)
     )
     val trendVisibilityStore = SharedPreferencesTrendVisibilityStore(
         context.getSharedPreferences(SharedPreferencesTrendVisibilityStore.PREFS_NAME, Context.MODE_PRIVATE)

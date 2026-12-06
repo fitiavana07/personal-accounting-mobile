@@ -2,6 +2,7 @@ package dev.fitiavana.accounting.features.sync
 
 import dev.fitiavana.accounting.features.FormatException
 import dev.fitiavana.accounting.features.alerts.AlertTypes
+import dev.fitiavana.accounting.features.monitors.Monitor
 import dev.fitiavana.accounting.features.settings.AppSettings
 import dev.fitiavana.accounting.features.sync.SyncFixtures.account
 import dev.fitiavana.accounting.features.sync.SyncFixtures.data
@@ -112,6 +113,19 @@ class SyncJsonTest {
         val decoded = SyncJson.decode(JSONObject(SyncJson.encode(withMonitor).toString()))
 
         assertEquals(withMonitor.data.monitors, decoded.data.monitors)
+    }
+
+    @Test
+    fun `a P2P monitor keeps its type and side through an encode and decode`() {
+        val p2p = SyncFixtures.monitor("m2", "4500").copy(
+            holderAddress = "", tokenAddress = "", tokenSymbol = "Ar", tokenDecimals = 0,
+            type = Monitor.TYPE_BINANCE_P2P, side = "BUY"
+        )
+        val withMonitor = snapshot.copy(data = snapshot.data.copy(monitors = listOf(p2p)))
+
+        val decoded = SyncJson.decode(JSONObject(SyncJson.encode(withMonitor).toString()))
+
+        assertEquals(listOf(p2p), decoded.data.monitors)
     }
 
     @Test

@@ -5,6 +5,7 @@ import dev.fitiavana.accounting.network.p2p.P2pAd
 import dev.fitiavana.accounting.network.p2p.P2pPaymentMethod
 import dev.fitiavana.accounting.network.p2p.P2pPriceFetcher
 import dev.fitiavana.accounting.network.p2p.P2pSide
+import java.io.IOException
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
@@ -46,6 +47,15 @@ class P2pPriceRepository(
         }
         return prices.copy(filter = store.loadSelected()?.let(::methodFor))
     }
+
+    /**
+     * The best price of one [side] (the first ad), filtered on the selected payment method like [fetch]; null when
+     * there are no ads. Unlike [fetch] a failed request throws, so a background check can retry later.
+     * Blocks — call off the main thread.
+     */
+    @Throws(IOException::class)
+    fun fetchTopPrice(side: P2pSide): Double? =
+        fetcher.fetchTopPrices(side, store.loadSelected()).firstOrNull()?.price
 
     /** The cached method for [identifier], or one named after its identifier when it isn't cached. */
     private fun methodFor(identifier: String) =

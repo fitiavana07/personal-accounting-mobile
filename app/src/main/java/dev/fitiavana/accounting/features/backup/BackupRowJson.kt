@@ -137,6 +137,8 @@ internal fun Monitor.toJson() = JSONObject().apply {
     put("threshold", threshold)
     put("intervalMinutes", intervalMinutes)
     put("createdAt", createdAt)
+    put("type", type)
+    side?.let { put("side", it) }
 }
 
 internal fun monitorFromJson(json: JSONObject) = Monitor(
@@ -148,7 +150,10 @@ internal fun monitorFromJson(json: JSONObject) = Monitor(
     tokenDecimals = json.getInt("tokenDecimals"),
     threshold = json.getString("threshold"),
     intervalMinutes = json.getInt("intervalMinutes"),
-    createdAt = json.getLong("createdAt")
+    createdAt = json.getLong("createdAt"),
+    // Absent in backups made before there were monitor types: those are all DeFi monitors.
+    type = json.optStringOrNull("type") ?: Monitor.TYPE_DEFI,
+    side = json.optStringOrNull("side")
 )
 
 internal fun BankAccount.toJson() = JSONObject().apply {

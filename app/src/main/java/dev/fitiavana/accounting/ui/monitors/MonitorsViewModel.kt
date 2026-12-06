@@ -12,6 +12,7 @@ import dev.fitiavana.accounting.network.evm.Erc20BalanceFetcher
 import dev.fitiavana.accounting.network.evm.Erc20Codec
 import dev.fitiavana.accounting.network.evm.RpcException
 import dev.fitiavana.accounting.network.evm.TokenInfo
+import dev.fitiavana.accounting.network.p2p.P2pSide
 import java.math.BigDecimal
 
 /** What the user typed in the monitor dialog. */
@@ -20,8 +21,13 @@ data class MonitorForm(
     val holder: String,
     val token: String,
     val threshold: String,
-    val intervalMinutes: Int
-)
+    val intervalMinutes: Int,
+    /** [Monitor.TYPE_DEFI] or [Monitor.TYPE_BINANCE_P2P]; a P2P form ignores [holder] and [token]. */
+    val type: String = Monitor.TYPE_DEFI,
+    val side: P2pSide = P2pSide.BUY
+) {
+    val isP2p: Boolean get() = type == Monitor.TYPE_BINANCE_P2P
+}
 
 enum class MonitorSaveError { LABEL, HOLDER, TOKEN, THRESHOLD, NOT_A_TOKEN, NO_NETWORK, FAILED }
 
@@ -37,6 +43,7 @@ class MonitorsViewModel(
     /** What is wrong with the typed values themselves (no network involved), or null. */
     fun validate(form: MonitorForm): MonitorSaveError? = when {
         form.label.isBlank() -> MonitorSaveError.LABEL
+        form.isP2p -> if (parseIntegerThreshold(form.threshold) == null) MonitorSaveError.THRESHOLD else null
         !Erc20Codec.isValidAddress(form.holder.trim()) -> MonitorSaveError.HOLDER
         !Erc20Codec.isValidAddress(form.token.trim()) -> MonitorSaveError.TOKEN
         parseThreshold(form.threshold) == null -> MonitorSaveError.THRESHOLD
@@ -59,10 +66,42 @@ class MonitorsViewModel(
     internal fun saveSync(existing: Monitor?, form: MonitorForm): MonitorSaveError? {
         validate(form)?.let { return it }
         val label = form.label.trim()
+        if (form.isP2p) {
+            saveP2p(existing, label, form)
+        } else {
+            saveDefi(existing, label, form)?.let { return it }
+        }
+        manager.refreshSchedule()
+        try {
+            // Reads the value now, so one that already meets the condition notifies without waiting for the alarm.
+            manager.check()
+        } catch (e: Exception) {
+            // The monitor is saved; the next alarm checks it.
+        }
+        return null
+    }
+
+    private fun saveP2p(existing: Monitor?, label: String, form: MonitorForm) {
+        val threshold = parseIntegerThreshold(form.threshold)!!
+        if (existing == null) {
+            repository.createP2p(label, form.side, threshold, form.intervalMinutes)
+        } else {
+            repository.update(
+                existing.copy(
+                    label = label, holderAddress = "", tokenAddress = "", tokenSymbol = Monitor.P2P_UNIT,
+                    tokenDecimals = 0, threshold = threshold, intervalMinutes = form.intervalMinutes,
+                    type = Monitor.TYPE_BINANCE_P2P, side = form.side.name
+                )
+            )
+        }
+    }
+
+    /** Null once saved, otherwise what went wrong (reading the token failed). */
+    private fun saveDefi(existing: Monitor?, label: String, form: MonitorForm): MonitorSaveError? {
         val holder = form.holder.trim()
         val threshold = parseThreshold(form.threshold)!!
         val token = existing?.tokenAddress?.takeIf { it.equals(form.token.trim(), ignoreCase = true) } ?: form.token.trim()
-        val info = if (existing != null && existing.tokenAddress == token) {
+        val info = if (existing != null && !existing.isP2p && existing.tokenAddress == token) {
             TokenInfo(existing.tokenSymbol, existing.tokenDecimals)
         } else {
             try {
@@ -83,16 +122,10 @@ class MonitorsViewModel(
             repository.update(
                 existing.copy(
                     label = label, holderAddress = holder, tokenAddress = token, tokenSymbol = info.symbol,
-                    tokenDecimals = info.decimals, threshold = threshold, intervalMinutes = form.intervalMinutes
+                    tokenDecimals = info.decimals, threshold = threshold, intervalMinutes = form.intervalMinutes,
+                    type = Monitor.TYPE_DEFI, side = null
                 )
             )
-        }
-        manager.refreshSchedule()
-        try {
-            // Reads the balance now, so a balance that is already above the threshold notifies without waiting for the alarm.
-            manager.check()
-        } catch (e: Exception) {
-            // The monitor is saved; the next alarm checks it.
         }
         return null
     }
@@ -128,6 +161,10 @@ class MonitorsViewModel(
             val value = text.trim().replace(',', '.').toBigDecimalOrNull() ?: return null
             return value.takeIf { it.signum() >= 0 }?.stripTrailingZeros()?.toPlainString()
         }
+
+        /** A whole number of zero or more such as "4500", as plain text; null otherwise (no decimals). */
+        fun parseIntegerThreshold(text: String): String? =
+            text.trim().takeIf { it.isNotEmpty() && it.all(Char::isDigit) }?.toBigInteger()?.toString()
     }
 }
 

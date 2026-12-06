@@ -514,7 +514,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         /**
          * Renames the chain monitor tables to `monitors` / `monitor_states` and their sync kind to
-         * MONITOR. The tables are rebuilt rather than renamed so the foreign key of the states
+         * MONITOR, and gives monitors a `type` (existing ones become DEFI) and a nullable P2P `side`. The tables are rebuilt rather than renamed so the foreign key of the states
          * points at the new table on every SQLite version. Internal so it can be checked against
          * Room's generated schema.
          */
@@ -531,6 +531,8 @@ abstract class AppDatabase : RoomDatabase() {
                             "`threshold` TEXT NOT NULL, " +
                             "`intervalMinutes` INTEGER NOT NULL, " +
                             "`createdAt` INTEGER NOT NULL, " +
+                            "`type` TEXT NOT NULL DEFAULT 'DEFI', " +
+                            "`side` TEXT, " +
                             "PRIMARY KEY(`id`))"
                 )
                 db.execSQL(
@@ -544,7 +546,12 @@ abstract class AppDatabase : RoomDatabase() {
                             "FOREIGN KEY(`monitorId`) REFERENCES `monitors`(`id`) " +
                             "ON UPDATE NO ACTION ON DELETE CASCADE)"
                 )
-                db.execSQL("INSERT OR IGNORE INTO `monitors` SELECT * FROM `chain_monitors`")
+                db.execSQL(
+                    "INSERT OR IGNORE INTO `monitors` (`id`, `label`, `holderAddress`, `tokenAddress`, " +
+                            "`tokenSymbol`, `tokenDecimals`, `threshold`, `intervalMinutes`, `createdAt`) " +
+                            "SELECT `id`, `label`, `holderAddress`, `tokenAddress`, `tokenSymbol`, " +
+                            "`tokenDecimals`, `threshold`, `intervalMinutes`, `createdAt` FROM `chain_monitors`"
+                )
                 db.execSQL("INSERT OR IGNORE INTO `monitor_states` SELECT * FROM `chain_monitor_states`")
                 db.execSQL("DROP TABLE `chain_monitor_states`")
                 db.execSQL("DROP TABLE `chain_monitors`")

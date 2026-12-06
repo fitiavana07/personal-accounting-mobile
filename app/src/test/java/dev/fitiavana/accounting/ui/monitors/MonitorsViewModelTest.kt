@@ -9,6 +9,7 @@ import dev.fitiavana.accounting.network.evm.Erc20BalanceFetcher
 import dev.fitiavana.accounting.network.evm.Erc20Codec
 import dev.fitiavana.accounting.network.evm.RpcException
 import dev.fitiavana.accounting.network.evm.TokenInfo
+import dev.fitiavana.accounting.network.p2p.P2pSide
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -94,6 +95,89 @@ class MonitorsViewModelTest {
         assertEquals("1000", MonitorsViewModel.parseThreshold("1000"))
         assertEquals("0.000001", MonitorsViewModel.parseThreshold("0.000001"))
         assertNull(MonitorsViewModel.parseThreshold("1e3x"))
+    }
+
+    // --- Binance P2P monitors ---
+
+    private fun p2pForm(
+        label: String = "Buy low",
+        threshold: String = "4500",
+        side: P2pSide = P2pSide.BUY,
+        interval: Int = 15
+    ) = MonitorForm(label, "", "", threshold, interval, Monitor.TYPE_BINANCE_P2P, side)
+
+    @Test
+    fun `a P2P form needs no address or token`() {
+        assertNull(viewModel().validate(p2pForm()))
+        assertEquals(MonitorSaveError.LABEL, viewModel().validate(p2pForm(label = " ")))
+    }
+
+    @Test
+    fun `a P2P threshold must be a whole number of zero or more`() {
+        assertEquals(MonitorSaveError.THRESHOLD, viewModel().validate(p2pForm(threshold = "")))
+        assertEquals(MonitorSaveError.THRESHOLD, viewModel().validate(p2pForm(threshold = "45.5")))
+        assertEquals(MonitorSaveError.THRESHOLD, viewModel().validate(p2pForm(threshold = "-1")))
+        assertEquals(MonitorSaveError.THRESHOLD, viewModel().validate(p2pForm(threshold = "abc")))
+        assertNull(viewModel().validate(p2pForm(threshold = " 4500 ")))
+    }
+
+    @Test
+    fun `a new P2P monitor is saved without reading a token, scheduled and checked`() {
+        val result = viewModel().saveSync(null, p2pForm(label = " Buy low ", threshold = "4500", side = P2pSide.SELL, interval = 30))
+
+        assertNull(result)
+        verify(fetcher, never()).fetchTokenInfo(org.mockito.kotlin.any())
+        inOrder(repository, manager) {
+            verify(repository).createP2p("Buy low", P2pSide.SELL, "4500", 30)
+            verify(manager).refreshSchedule()
+            verify(manager).check()
+        }
+    }
+
+    @Test
+    fun `editing a P2P monitor keeps its id and updates its side and threshold`() {
+        val p2p = existing.copy(
+            holderAddress = "", tokenAddress = "", tokenSymbol = Monitor.P2P_UNIT, tokenDecimals = 0,
+            type = Monitor.TYPE_BINANCE_P2P, side = "BUY", threshold = "4500"
+        )
+
+        val result = viewModel().saveSync(p2p, p2pForm(label = "Sell high", threshold = "4700", side = P2pSide.SELL))
+
+        assertNull(result)
+        verify(repository).update(p2p.copy(label = "Sell high", threshold = "4700", side = "SELL"))
+    }
+
+    @Test
+    fun `turning a DeFi monitor into a P2P one clears its addresses and token`() {
+        val result = viewModel().saveSync(existing, p2pForm())
+
+        assertNull(result)
+        verify(repository).update(
+            existing.copy(
+                label = "Buy low", holderAddress = "", tokenAddress = "", tokenSymbol = Monitor.P2P_UNIT,
+                tokenDecimals = 0, threshold = "4500", intervalMinutes = 15,
+                type = Monitor.TYPE_BINANCE_P2P, side = "BUY"
+            )
+        )
+    }
+
+    @Test
+    fun `turning a P2P monitor into a DeFi one reads the token`() {
+        val p2p = existing.copy(
+            holderAddress = "", tokenAddress = "", tokenSymbol = Monitor.P2P_UNIT, tokenDecimals = 0,
+            type = Monitor.TYPE_BINANCE_P2P, side = "BUY"
+        )
+
+        val result = viewModel().saveSync(p2p, form(threshold = "1"))
+
+        assertNull(result)
+        verify(fetcher).fetchTokenInfo(Erc20Codec.BASE_USDC)
+        verify(repository).update(
+            p2p.copy(
+                label = "Acres 40 available", holderAddress = vault, tokenAddress = Erc20Codec.BASE_USDC,
+                tokenSymbol = "USDC", tokenDecimals = 6, threshold = "1", type = Monitor.TYPE_DEFI, side = null
+            )
+        )
     }
 
     // --- saving ---

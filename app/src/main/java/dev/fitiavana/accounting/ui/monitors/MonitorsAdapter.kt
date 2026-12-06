@@ -8,8 +8,9 @@ import androidx.recyclerview.widget.RecyclerView
 import dev.fitiavana.accounting.R
 import dev.fitiavana.accounting.features.monitors.Monitor
 import dev.fitiavana.accounting.features.monitors.MonitorAmount
+import dev.fitiavana.accounting.network.p2p.P2pSide
 
-/** One card per monitor: its label, when it fires and the holder address. Tap edits it, the bin deletes it. */
+/** One card per monitor: its label, when it fires and, for a DeFi monitor, the holder address. Tap edits it, the bin deletes it. */
 class MonitorsAdapter(
     private val onClick: (Monitor) -> Unit,
     private val onDelete: (Monitor) -> Unit
@@ -37,10 +38,15 @@ class MonitorsAdapter(
         fun bind(monitor: Monitor, onClick: (Monitor) -> Unit, onDelete: (Monitor) -> Unit) {
             label.text = monitor.label
             condition.text = itemView.context.getString(
-                R.string.monitor_item_condition,
+                when (monitor.p2pSide) {
+                    P2pSide.BUY -> R.string.monitor_item_condition_buy
+                    P2pSide.SELL -> R.string.monitor_item_condition_sell
+                    null -> R.string.monitor_item_condition
+                },
                 MonitorAmount.format(monitor.thresholdValue), monitor.tokenSymbol, monitor.intervalMinutes
             )
             holderAddress.text = shorten(monitor.holderAddress)
+            holderAddress.visibility = if (monitor.isP2p) View.GONE else View.VISIBLE
             itemView.setOnClickListener { onClick(monitor) }
             delete.setOnClickListener { onDelete(monitor) }
         }

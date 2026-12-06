@@ -59,7 +59,7 @@ features/
   p2pprices/      # P2pPrices, P2pPriceRepository (Binance P2P USDT/MGA top ads on home)
   alerts/         # GainLossAlert/AlertState (@Entity), AlertDao, AlertRepository, AlertEvaluator, AlertCheckManager, hourly alarm + notifier
   bankaccounts/   # BankAccount/BankAccountTransaction (@Entity), BankAccountDao, BankAccountRepository (single-entry bank accounts)
-  monitors/  # Monitor/MonitorState (@Entity), MonitorDao, MonitorRepository, MonitorEvaluator, MonitorCheckManager, 15/30 min alarm + notifier
+  monitors/       # Monitor/MonitorState (@Entity), MonitorDao, MonitorRepository, MonitorEvaluator, MonitorCheckManager, 15/30 min alarm + notifier (DeFi and Binance P2P types)
   settings/       # AppSettings (@Entity), AppSettingsDao, AppSettingsRepository
   backup/         # BackupRepository, AutoBackupManager (daily backups)
   cloudbackup/    # CloudBackupManager/Repository, BackupEnvelope (.accbak), SafCloudFolder (Drive via SAF), CloudBackupStore
@@ -82,7 +82,7 @@ ui/
   earn/          # EarnActivity, EarnViewModel, EarnAdapter (interest on accounts with an APR)
   alerts/        # AlertsActivity, AlertsViewModel, AlertsAdapter, EditAlertDialog (gain/loss % alerts)
   bankaccounts/  # BankAccountsActivity, BankAccountDetailActivity, AddBankAccountTransactionActivity, ViewModels, adapters, EditBankAccountDialog
-  monitors/ # MonitorsActivity, MonitorsViewModel, MonitorsAdapter, EditMonitorDialog (contract token-balance monitors)
+  monitors/      # MonitorsActivity, MonitorsViewModel, MonitorsAdapter, EditMonitorDialog (DeFi token-balance and Binance P2P price monitors)
   sync/          # SyncActivity, SyncViewModel, SyncPeersAdapter (passphrase, auto-sync, devices found)
   cloudbackup/   # CloudBackupActivity, CloudBackupViewModel (Drive folder, passphrase, daily backup, restore)
   changelog/     # ChangelogActivity, ChangelogViewModel, ChangelogAdapter (Release notes screen)
@@ -149,11 +149,12 @@ when the Home gain/loss crosses a threshold: crossing semantics with re-arming,
 the hourly alarm, the check after the Home rate fetch, device-local state, sync and
 backup).
 
-See `docs/monitors-feature.md` for monitors (a notification when a
+See `docs/monitors-feature.md` for monitors, of two types. DeFi: a notification when a
 contract's ERC-20 balance on Base is greater than X, e.g. the Acres 40 vault's USDC:
 Base JSON-RPC `eth_call`, fire-once-per-crossing with re-arming, a seeded-armed
 first check, per-monitor 15/30 min interval on one alarm, retry policy, the Home
-block, sync and backup of the config with device-local state).
+block, sync and backup of the config with device-local state. Binance P2P: a notification when the top
+Buy USDT price is less than X, or the top Sell USDT price is greater than X.
 
 See `docs/bank-accounts-feature.md` for bank account tracking (single-entry
 accounts outside the double-entry ledger: balance stored on the entity, signed
