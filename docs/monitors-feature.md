@@ -13,7 +13,7 @@ Both share the label, the interval, the alarm, the fire-once-with-re-arming logi
 
 Home shortcut **Monitors** (or the header of the Monitors block on Home) opens the Monitors screen
 (`ui/monitors/MonitorsActivity`). **Add monitor** (or tapping one) opens a dialog. Its **type** selector (DeFi /
-Binance P2P) decides which fields show. For a DeFi monitor:
+Binance P2P) decides which fields show; it can only be chosen when adding, and is locked (disabled) when editing. For a DeFi monitor:
 
 - **Label**: shown on Home and in the notification.
 - **Contract address**: the holder whose balance is watched (`0x` + 40 hex digits; the checksum casing is not enforced).
@@ -110,7 +110,8 @@ with the token (`1,234.5 USDC`), `–` before the first reading, and under the l
 14:32" for a reading from today, "Updated 11/1/26, 14:32" for an older one, "Not fetched yet" before the first one.
 That is the time of the last **successful** fetch (`MonitorState.lastCheckedAt`), so after a failed fetch the old time
 stays, which shows the balance is stale. It is hidden when there is no monitor. Tapping its
-header opens the Monitors screen. The fifth shortcut (`button_monitors`) opens it too.
+header opens the Monitors screen. Coming back to Home (`HomeFragment.onResume`) reloads the rows from the saved states
+(`HomeViewModel.reloadMonitorRows`, no network), so a monitor added or edited there shows without a pull to refresh. The fifth shortcut (`button_monitors`) opens it too.
 
 ## Notification
 

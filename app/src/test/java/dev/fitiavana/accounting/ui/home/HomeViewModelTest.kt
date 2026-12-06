@@ -143,6 +143,17 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `reloadMonitorRows publishes the saved rows without checking the network`() {
+        whenever(monitorCheckManager.rows()).thenReturn(listOf(monitorRow))
+        val viewModel = viewModel()
+
+        viewModel.reloadMonitorRows()
+
+        assertEquals(listOf(monitorRow), viewModel.monitorRows.value)
+        org.mockito.Mockito.verify(monitorCheckManager, org.mockito.Mockito.never()).check(org.mockito.ArgumentMatchers.anyBoolean())
+    }
+
+    @Test
     fun `there are no monitor rows before the first refresh`() {
         assertEquals(emptyList<MonitorRow>(), viewModel().monitorRows.value)
     }

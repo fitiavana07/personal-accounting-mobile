@@ -166,6 +166,12 @@ class HomeFragment : Fragment() {
         refreshRates()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Back from the Monitors screen: show its changes without waiting for a pull to refresh.
+        Thread { viewModel.reloadMonitorRows() }.start()
+    }
+
     private fun showEditMonthlyExpensesDialog() {
         val currentValue = viewModel.emergencyFund.value?.monthlyExpenses ?: 0L
         val dialogView = LayoutInflater.from(requireContext())

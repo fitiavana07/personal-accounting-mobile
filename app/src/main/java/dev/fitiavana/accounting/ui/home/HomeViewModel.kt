@@ -287,6 +287,14 @@ class HomeViewModel(
         monitorRowsLiveData.postValue(monitorCheckManager.rows())
     }
 
+    /**
+     * Publishes [monitorRows] from the saved states, with no network: for when the monitors may have changed
+     * elsewhere (added or edited on their screen). Synchronous — callers must invoke this off the main thread.
+     */
+    fun reloadMonitorRows() {
+        monitorRowsLiveData.postValue(monitorCheckManager.rows())
+    }
+
     /** Payment methods P2P ads can be filtered on. Synchronous — may hit the network; call off the main thread. */
     fun getPaymentMethods(): List<P2pPaymentMethod> = p2pPriceRepository.getPaymentMethods()
 

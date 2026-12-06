@@ -140,6 +140,31 @@ class EditMonitorDialogTest {
         assertFalse(dialog.visible(R.id.layout_monitor_holder))
     }
 
+    private fun AlertDialog.typeGroupEnabled(): Boolean {
+        val group = findViewById<RadioGroup>(R.id.group_monitor_type)!!
+        return group.isEnabled && (0 until group.childCount).all { group.getChildAt(it).isEnabled }
+    }
+
+    @Test
+    fun `the type can be chosen for a new monitor`() {
+        assertTrue(show(null).typeGroupEnabled())
+    }
+
+    @Test
+    fun `the type of an existing monitor cannot be changed`() {
+        assertFalse(show(p2pMonitor).typeGroupEnabled())
+        assertFalse(show(Monitor("m", "Vault", vault, Erc20Codec.BASE_USDC, "USDC", 6, "2.5", 30, 1L)).typeGroupEnabled())
+    }
+
+    @Test
+    fun `an existing monitor keeps its type when saved`() {
+        val dialog = show(p2pMonitor)
+
+        dialog.save()
+
+        assertEquals(Monitor.TYPE_BINANCE_P2P, saved!!.type)
+    }
+
     @Test
     fun `saving a P2P monitor hands the type, side and threshold to the callback`() {
         val dialog = show(null)

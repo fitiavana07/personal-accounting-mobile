@@ -52,6 +52,11 @@ object EditMonitorDialog {
             if (existing.p2pSide == P2pSide.SELL) sideGroup.check(R.id.radio_monitor_side_sell)
         }
         fields.values.forEach { it.clearErrorOnTyping() }
+        if (existing != null) {
+            // The type is fixed once the monitor exists: its other fields only make sense for that type.
+            typeGroup.isEnabled = false
+            (0 until typeGroup.childCount).forEach { typeGroup.getChildAt(it).isEnabled = false }
+        }
 
         fun showCondition() {
             condition.setText(if (side() == P2pSide.SELL) R.string.monitor_condition_sell else R.string.monitor_condition_buy)
