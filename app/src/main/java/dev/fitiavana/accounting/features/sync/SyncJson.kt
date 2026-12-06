@@ -6,7 +6,7 @@ import dev.fitiavana.accounting.features.backup.accountFromJson
 import dev.fitiavana.accounting.features.backup.alertFromJson
 import dev.fitiavana.accounting.features.backup.bankAccountFromJson
 import dev.fitiavana.accounting.features.backup.bankAccountTransactionFromJson
-import dev.fitiavana.accounting.features.backup.chainMonitorFromJson
+import dev.fitiavana.accounting.features.backup.monitorFromJson
 import dev.fitiavana.accounting.features.backup.appSettingsFromJson
 import dev.fitiavana.accounting.features.backup.instrumentFromJson
 import dev.fitiavana.accounting.features.backup.templateEntryFromJson
@@ -39,7 +39,7 @@ object SyncJson {
             .put("templates", array(data.templates) { it.toJson() })
             .put("templateEntries", array(data.templateEntries) { it.toJson() })
             .put("alerts", array(data.alerts) { it.toJson() })
-            .put("chainMonitors", array(data.chainMonitors) { it.toJson() })
+            .put("monitors", array(data.monitors) { it.toJson() })
             .put("bankAccounts", array(data.bankAccounts) { it.toJson() })
             .put("bankAccountTransactions", array(data.bankAccountTransactions) { it.toJson() })
             .apply { data.settings?.let { put("settings", it.toJson()) } }
@@ -63,7 +63,7 @@ object SyncJson {
             templates = root.rows("templates") { templateFromJson(this) },
             templateEntries = root.rows("templateEntries") { templateEntryFromJson(this) },
             alerts = root.rows("alerts") { alertFromJson(this) },
-            chainMonitors = root.rows("chainMonitors") { chainMonitorFromJson(this) },
+            monitors = root.rows("monitors") { monitorFromJson(this) },
             bankAccounts = root.rows("bankAccounts") { bankAccountFromJson(this) },
             bankAccountTransactions = root.rows("bankAccountTransactions") { bankAccountTransactionFromJson(this) },
             settings = if (root.has("settings")) appSettingsFromJson(root.obj("settings")) else null,

@@ -102,7 +102,7 @@ class HomeFragmentTest {
     }
 
     @Test
-    fun `tapping the Monitors shortcut opens ChainMonitorsActivity`() {
+    fun `tapping the Monitors shortcut opens MonitorsActivity`() {
         val activity = launchHomeFragment()
         layOutRecycler(activity)
 
@@ -110,7 +110,7 @@ class HomeFragmentTest {
 
         val started = shadowOf(activity).nextStartedActivity
         assertEquals(
-            dev.fitiavana.accounting.ui.chainmonitors.ChainMonitorsActivity::class.java.name,
+            dev.fitiavana.accounting.ui.monitors.MonitorsActivity::class.java.name,
             started.component?.className
         )
     }

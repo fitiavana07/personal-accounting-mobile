@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.ui.chainmonitors
+package dev.fitiavana.accounting.ui.monitors
 
 import android.view.LayoutInflater
 import android.view.View
@@ -6,18 +6,18 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import dev.fitiavana.accounting.R
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
-import dev.fitiavana.accounting.features.chainmonitors.MonitorAmount
+import dev.fitiavana.accounting.features.monitors.Monitor
+import dev.fitiavana.accounting.features.monitors.MonitorAmount
 
 /** One card per monitor: its label, when it fires and the holder address. Tap edits it, the bin deletes it. */
-class ChainMonitorsAdapter(
-    private val onClick: (ChainMonitor) -> Unit,
-    private val onDelete: (ChainMonitor) -> Unit
-) : RecyclerView.Adapter<ChainMonitorsAdapter.ViewHolder>() {
+class MonitorsAdapter(
+    private val onClick: (Monitor) -> Unit,
+    private val onDelete: (Monitor) -> Unit
+) : RecyclerView.Adapter<MonitorsAdapter.ViewHolder>() {
 
-    private var items: List<ChainMonitor> = emptyList()
+    private var items: List<Monitor> = emptyList()
 
-    fun submit(list: List<ChainMonitor>) {
+    fun submit(list: List<Monitor>) {
         items = list
         notifyDataSetChanged()
     }
@@ -34,10 +34,10 @@ class ChainMonitorsAdapter(
         private val holderAddress: TextView = view.findViewById(R.id.text_monitor_holder)
         private val delete: View = view.findViewById(R.id.btn_delete_monitor)
 
-        fun bind(monitor: ChainMonitor, onClick: (ChainMonitor) -> Unit, onDelete: (ChainMonitor) -> Unit) {
+        fun bind(monitor: Monitor, onClick: (Monitor) -> Unit, onDelete: (Monitor) -> Unit) {
             label.text = monitor.label
             condition.text = itemView.context.getString(
-                R.string.chain_monitor_item_condition,
+                R.string.monitor_item_condition,
                 MonitorAmount.format(monitor.thresholdValue), monitor.tokenSymbol, monitor.intervalMinutes
             )
             holderAddress.text = shorten(monitor.holderAddress)
@@ -47,7 +47,7 @@ class ChainMonitorsAdapter(
 
         companion object {
             fun inflate(parent: ViewGroup) =
-                ViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_chain_monitor, parent, false))
+                ViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_monitor, parent, false))
 
             /** `0xB99B…7Cf5`: enough to recognise an address. */
             fun shorten(address: String) = if (address.length > 12) address.take(6) + "…" + address.takeLast(4) else address

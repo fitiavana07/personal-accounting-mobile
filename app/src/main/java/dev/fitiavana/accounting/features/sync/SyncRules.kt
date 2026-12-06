@@ -14,7 +14,7 @@ object SyncRules {
         duplicate("template", data.templates.map { it.id })?.let { return it }
         duplicate("template entry", data.templateEntries.map { it.id })?.let { return it }
         duplicate("alert", data.alerts.map { it.id })?.let { return it }
-        duplicate("chain monitor", data.chainMonitors.map { it.id })?.let { return it }
+        duplicate("monitor", data.monitors.map { it.id })?.let { return it }
         duplicate("bank account", data.bankAccounts.map { it.id })?.let { return it }
         duplicate("bank account transaction", data.bankAccountTransactions.map { it.id })?.let { return it }
 

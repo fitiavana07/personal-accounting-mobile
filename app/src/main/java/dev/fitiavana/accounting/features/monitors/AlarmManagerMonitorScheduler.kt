@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -7,7 +7,7 @@ import android.content.Intent
 import android.os.Build
 
 /**
- * Arms the chain monitor alarm with [AlarmManager], like the alert and backup alarms. One fixed
+ * Arms the monitor alarm with [AlarmManager], like the alert and backup alarms. One fixed
  * [PendingIntent] means each [scheduleAt] replaces the last alarm. Alarms are inexact (and deferred in
  * Doze on API 23+), so "every 15 minutes" is approximate; API 19 has no better scheduler.
  */
@@ -30,8 +30,8 @@ class AlarmManagerMonitorScheduler(context: Context) : MonitorScheduler {
     }
 
     private fun pendingIntent(): PendingIntent {
-        val intent = Intent(appContext, ChainMonitorCheckReceiver::class.java)
-            .setAction(ChainMonitorCheckReceiver.ACTION_MONITOR_CHECK)
+        val intent = Intent(appContext, MonitorCheckReceiver::class.java)
+            .setAction(MonitorCheckReceiver.ACTION_MONITOR_CHECK)
         val immutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         return PendingIntent.getBroadcast(appContext, REQUEST_CODE, intent, PendingIntent.FLAG_UPDATE_CURRENT or immutable)
     }

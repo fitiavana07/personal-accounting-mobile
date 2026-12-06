@@ -55,7 +55,7 @@
             android:layout_height="40dp"
             android:alpha="0.6"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_delete_chain_monitor"
+            android:contentDescription="@string/cd_delete_monitor"
             android:padding="8dp"
             app:srcCompat="@drawable/ic_delete"
             app:tint="?attr/colorControlNormal" />

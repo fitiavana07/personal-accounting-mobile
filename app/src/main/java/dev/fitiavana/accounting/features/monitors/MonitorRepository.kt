@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import androidx.lifecycle.LiveData
 import dev.fitiavana.accounting.features.sync.ChangeTracker
@@ -6,18 +6,18 @@ import dev.fitiavana.accounting.features.sync.RecordKey
 import dev.fitiavana.accounting.features.sync.SyncKind
 import java.util.UUID
 
-/** Saves, lists and deletes chain monitors. Writes are synchronous: use them off the main thread. */
-class ChainMonitorRepository(
-    private val dao: ChainMonitorDao,
+/** Saves, lists and deletes monitors. Writes are synchronous: use them off the main thread. */
+class MonitorRepository(
+    private val dao: MonitorDao,
     private val tracker: ChangeTracker,
     private val clock: () -> Long = System::currentTimeMillis,
     private val idGenerator: () -> String = { UUID.randomUUID().toString() }
 ) {
-    fun getAll(): LiveData<List<ChainMonitor>> = dao.getAll()
+    fun getAll(): LiveData<List<Monitor>> = dao.getAll()
 
-    fun getAllSync(): List<ChainMonitor> = dao.getAllSync()
+    fun getAllSync(): List<Monitor> = dao.getAllSync()
 
-    fun get(id: String): ChainMonitor? = dao.getSync(id)
+    fun get(id: String): Monitor? = dao.getSync(id)
 
     /** Device-local detection state: never stamped, synced or backed up. */
     fun getStatesSync(): List<MonitorState> = dao.getAllStatesSync()
@@ -32,8 +32,8 @@ class ChainMonitorRepository(
         tokenDecimals: Int,
         threshold: String,
         intervalMinutes: Int
-    ): ChainMonitor {
-        val monitor = ChainMonitor(
+    ): Monitor {
+        val monitor = Monitor(
             idGenerator(), label, holderAddress, tokenAddress, tokenSymbol, tokenDecimals,
             threshold, intervalMinutes, clock()
         )
@@ -41,15 +41,15 @@ class ChainMonitorRepository(
         return monitor
     }
 
-    fun update(monitor: ChainMonitor) = save(monitor)
+    fun update(monitor: Monitor) = save(monitor)
 
     fun delete(id: String) = tracker.inTransaction {
-        tracker.deleted(listOf(RecordKey(SyncKind.CHAIN_MONITOR, id)))
+        tracker.deleted(listOf(RecordKey(SyncKind.MONITOR, id)))
         dao.delete(id)
     }
 
-    private fun save(monitor: ChainMonitor) = tracker.inTransaction {
+    private fun save(monitor: Monitor) = tracker.inTransaction {
         dao.insert(monitor)
-        tracker.touch(SyncKind.CHAIN_MONITOR, monitor.id)
+        tracker.touch(SyncKind.MONITOR, monitor.id)
     }
 }

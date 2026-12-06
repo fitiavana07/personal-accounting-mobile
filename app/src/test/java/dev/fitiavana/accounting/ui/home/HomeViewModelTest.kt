@@ -9,9 +9,9 @@ import dev.fitiavana.accounting.features.balances.AccountBalance
 import dev.fitiavana.accounting.features.balances.BalanceRepository
 import dev.fitiavana.accounting.features.exchangerates.ExchangeRateCache
 import dev.fitiavana.accounting.features.alerts.AlertCheckManager
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorCheckManager
-import dev.fitiavana.accounting.features.chainmonitors.MonitorRow
+import dev.fitiavana.accounting.features.monitors.Monitor
+import dev.fitiavana.accounting.features.monitors.MonitorCheckManager
+import dev.fitiavana.accounting.features.monitors.MonitorRow
 import dev.fitiavana.accounting.features.exchangerates.ExchangeRateRepository
 import dev.fitiavana.accounting.features.exchangerates.RateRefresher
 import dev.fitiavana.accounting.features.exchangerates.RefreshResult
@@ -45,7 +45,7 @@ class HomeViewModelTest {
     private lateinit var p2pPriceRepository: P2pPriceRepository
     private lateinit var rateRefresher: RateRefresher
     private lateinit var alertCheckManager: AlertCheckManager
-    private lateinit var chainMonitorCheckManager: ChainMonitorCheckManager
+    private lateinit var monitorCheckManager: MonitorCheckManager
 
     private lateinit var balances: MutableLiveData<List<AccountBalance>>
     private lateinit var accounts: MutableLiveData<List<Account>>
@@ -86,7 +86,7 @@ class HomeViewModelTest {
         p2pPriceRepository = mock()
         rateRefresher = mock()
         alertCheckManager = mock()
-        chainMonitorCheckManager = mock()
+        monitorCheckManager = mock()
 
         whenever(balanceRepository.getAll()).thenReturn(balances)
         whenever(accountRepository.getAll()).thenReturn(accounts)
@@ -105,7 +105,7 @@ class HomeViewModelTest {
             p2pPriceRepository,
             rateRefresher,
             alertCheckManager,
-            chainMonitorCheckManager
+            monitorCheckManager
         )
         // MediatorLiveData only forwards source updates while it has an active observer.
         viewModel.emergencyFund.observeForever {}
@@ -114,27 +114,27 @@ class HomeViewModelTest {
     }
 
     private val monitorRow = MonitorRow(
-        ChainMonitor("m", "Vault", "0x" + "a".repeat(40), "0x" + "b".repeat(40), "USDC", 6, "0", 15, 1L),
+        Monitor("m", "Vault", "0x" + "a".repeat(40), "0x" + "b".repeat(40), "USDC", 6, "0", 15, 1L),
         "12.5"
     )
 
     @Test
     fun `refreshMonitors forces a check then publishes the rows`() {
-        whenever(chainMonitorCheckManager.rows()).thenReturn(listOf(monitorRow))
+        whenever(monitorCheckManager.rows()).thenReturn(listOf(monitorRow))
         val viewModel = viewModel()
 
         viewModel.refreshMonitors()
 
-        val inOrder = org.mockito.Mockito.inOrder(chainMonitorCheckManager)
-        inOrder.verify(chainMonitorCheckManager).check(true)
-        inOrder.verify(chainMonitorCheckManager).rows()
+        val inOrder = org.mockito.Mockito.inOrder(monitorCheckManager)
+        inOrder.verify(monitorCheckManager).check(true)
+        inOrder.verify(monitorCheckManager).rows()
         assertEquals(listOf(monitorRow), viewModel.monitorRows.value)
     }
 
     @Test
     fun `refreshMonitors still publishes the last known rows when the check fails`() {
-        whenever(chainMonitorCheckManager.check(true)).thenThrow(RuntimeException("boom"))
-        whenever(chainMonitorCheckManager.rows()).thenReturn(listOf(monitorRow))
+        whenever(monitorCheckManager.check(true)).thenThrow(RuntimeException("boom"))
+        whenever(monitorCheckManager.rows()).thenReturn(listOf(monitorRow))
         val viewModel = viewModel()
 
         viewModel.refreshMonitors()

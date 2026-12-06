@@ -6,14 +6,14 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import dev.fitiavana.accounting.R
-import dev.fitiavana.accounting.features.chainmonitors.MonitorAmount
-import dev.fitiavana.accounting.features.chainmonitors.MonitorRow
+import dev.fitiavana.accounting.features.monitors.MonitorAmount
+import dev.fitiavana.accounting.features.monitors.MonitorRow
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
 
 /**
- * Single-row block after the P2P prices: one line per chain monitor with its label and last balance
+ * Single-row block after the P2P prices: one line per monitor with its label and last balance
  * ("–" before the first reading). Hidden when there is no monitor; the header ([onHeaderClick]) opens the screen.
  */
 class HomeMonitorsAdapter(

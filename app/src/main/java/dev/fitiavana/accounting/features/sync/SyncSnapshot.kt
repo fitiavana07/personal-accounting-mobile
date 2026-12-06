@@ -4,7 +4,7 @@ import dev.fitiavana.accounting.features.accounts.Account
 import dev.fitiavana.accounting.features.alerts.GainLossAlert
 import dev.fitiavana.accounting.features.bankaccounts.BankAccount
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountTransaction
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
+import dev.fitiavana.accounting.features.monitors.Monitor
 import dev.fitiavana.accounting.features.instruments.Instrument
 import dev.fitiavana.accounting.features.settings.AppSettings
 import dev.fitiavana.accounting.features.templates.TemplateEntry
@@ -25,7 +25,7 @@ data class SyncData(
     val templates: List<TransactionTemplate>,
     val templateEntries: List<TemplateEntry>,
     val alerts: List<GainLossAlert>,
-    val chainMonitors: List<ChainMonitor>,
+    val monitors: List<Monitor>,
     val settings: AppSettings?,
     val bankAccounts: List<BankAccount> = emptyList(),
     val bankAccountTransactions: List<BankAccountTransaction> = emptyList(),
@@ -37,7 +37,7 @@ data class SyncData(
             transactions.map { RecordKey(SyncKind.TRANSACTION, it.id) } +
             templates.map { RecordKey(SyncKind.TEMPLATE, it.id) } +
             alerts.map { RecordKey(SyncKind.ALERT, it.id) } +
-            chainMonitors.map { RecordKey(SyncKind.CHAIN_MONITOR, it.id) } +
+            monitors.map { RecordKey(SyncKind.MONITOR, it.id) } +
             bankAccounts.map { RecordKey(SyncKind.BANK_ACCOUNT, it.id) } +
             bankAccountTransactions.map { RecordKey(SyncKind.BANK_ACCOUNT_TRANSACTION, it.id) } +
             listOfNotNull(settings?.let { RecordKey(SyncKind.SETTINGS, SETTINGS_ID) })

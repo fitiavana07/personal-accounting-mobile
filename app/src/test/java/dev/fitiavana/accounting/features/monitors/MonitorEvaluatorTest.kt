@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import java.math.BigDecimal
 import org.junit.Assert.assertEquals
@@ -7,7 +7,7 @@ import org.junit.Test
 
 class MonitorEvaluatorTest {
 
-    private fun monitor(threshold: String = "0", id: String = "m") = ChainMonitor(
+    private fun monitor(threshold: String = "0", id: String = "m") = Monitor(
         id = id,
         label = "Acres 40 available",
         holderAddress = "0xB99B6dF96d4d5448cC0a5B3e0ef7896df9507Cf5",
@@ -19,11 +19,11 @@ class MonitorEvaluatorTest {
         createdAt = 1L
     )
 
-    private fun state(m: ChainMonitor, armed: Boolean) =
+    private fun state(m: Monitor, armed: Boolean) =
         mapOf(m.id to MonitorState(m.id, armed, m.signature, 0L, null))
 
     private fun evaluate(
-        m: ChainMonitor,
+        m: Monitor,
         balance: String?,
         states: Map<String, MonitorState> = emptyMap(),
         now: Long = 1000L

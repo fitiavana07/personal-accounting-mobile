@@ -5,12 +5,12 @@ import android.content.Context
 import android.content.Intent
 import dev.fitiavana.accounting.AppContainer
 import dev.fitiavana.accounting.features.alerts.AlertCheckManager
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorCheckManager
+import dev.fitiavana.accounting.features.monitors.MonitorCheckManager
 import dev.fitiavana.accounting.features.cloudbackup.CloudBackupManager
 
 /**
  * Alarms are cleared by a reboot or an app update, so re-arm the daily backup alarms (local and cloud), the
- * hourly alert check and the chain monitor check then.
+ * hourly alert check and the monitor check then.
  */
 class BootReceiver : BroadcastReceiver() {
 
@@ -24,14 +24,14 @@ class BootReceiver : BroadcastReceiver() {
     internal var alertManagerProvider: (Context) -> AlertCheckManager =
         { AppContainer.getInstance(it.applicationContext).alertCheckManager }
 
-    internal var chainMonitorManagerProvider: (Context) -> ChainMonitorCheckManager =
-        { AppContainer.getInstance(it.applicationContext).chainMonitorCheckManager }
+    internal var monitorManagerProvider: (Context) -> MonitorCheckManager =
+        { AppContainer.getInstance(it.applicationContext).monitorCheckManager }
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         managerProvider(context).ensureScheduled()
         cloudManagerProvider(context).ensureScheduled()
         alertManagerProvider(context).ensureScheduled()
-        chainMonitorManagerProvider(context).ensureScheduled()
+        monitorManagerProvider(context).ensureScheduled()
     }
 }

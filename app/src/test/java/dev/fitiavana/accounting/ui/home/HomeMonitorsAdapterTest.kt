@@ -7,8 +7,8 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import dev.fitiavana.accounting.R
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
-import dev.fitiavana.accounting.features.chainmonitors.MonitorRow
+import dev.fitiavana.accounting.features.monitors.Monitor
+import dev.fitiavana.accounting.features.monitors.MonitorRow
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,7 +22,7 @@ class HomeMonitorsAdapterTest {
     private val context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.Theme_Accounting)
 
     private fun row(label: String, balance: String?, symbol: String = "USDC", checkedAt: Long? = null) = MonitorRow(
-        ChainMonitor("id-$label", label, "0x" + "a".repeat(40), "0x" + "b".repeat(40), symbol, 6, "0", 15, 1L),
+        Monitor("id-$label", label, "0x" + "a".repeat(40), "0x" + "b".repeat(40), symbol, 6, "0", 15, 1L),
         balance,
         checkedAt
     )

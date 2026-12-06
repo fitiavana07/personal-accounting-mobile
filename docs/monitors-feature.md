@@ -1,4 +1,4 @@
-# Chain monitors
+# Monitors
 
 A notification when a contract's ERC-20 balance on **Base** goes above an amount. Built for "the Available amount of
 Acres 40 (DeFi) Aero", which is the USDC balance of the vault contract, but generic: any holder address, any token.
@@ -6,22 +6,22 @@ Acres 40 (DeFi) Aero", which is the USDC balance of the vault contract, but gene
 ## Configuring
 
 Home shortcut **Monitors** (or the header of the Monitors block on Home) opens the Monitors screen
-(`ui/chainmonitors/ChainMonitorsActivity`). **Add monitor** (or tapping one) opens a dialog:
+(`ui/monitors/MonitorsActivity`). **Add monitor** (or tapping one) opens a dialog:
 
 - **Label**: shown on Home and in the notification.
 - **Contract address**: the holder whose balance is watched (`0x` + 40 hex digits; the checksum casing is not enforced).
 - **Token contract address**: Base USDC (`0x8335…2913`) by default.
 - **Notify when greater than**: a decimal in token units, `0` or more (`0` is valid: notify as soon as it is above 0).
-  A comma is accepted as the decimal separator. Kept as text, so it is exact (`ChainMonitorsViewModel.parseThreshold`).
+  A comma is accepted as the decimal separator. Kept as text, so it is exact (`MonitorsViewModel.parseThreshold`).
 - **Interval**: every 15 or every 30 minutes.
 
 Saving reads the token's `symbol()` and `decimals()` from the chain (so the address must be a real ERC-20 on Base;
 `NOT_A_TOKEN`, `NO_NETWORK` and `FAILED` are shown on the token field and nothing is saved), re-arms the alarm and
 checks right away. On Android 13+ the first *Add monitor* asks for the notification permission.
 
-Data: `ChainMonitor` (`chain_monitors`: `id` UUID, `label`, `holderAddress`, `tokenAddress`, `tokenSymbol`,
+Data: `Monitor` (`monitors`: `id` UUID, `label`, `holderAddress`, `tokenAddress`, `tokenSymbol`,
 `tokenDecimals`, `threshold`, `intervalMinutes`, `createdAt`), added by `MIGRATION_24_25` (schema v25). It is synced
-and backed up like every other table (`SyncKind.CHAIN_MONITOR`, optional `chainMonitors` key in backups so older
+and backed up like every other table (`SyncKind.MONITOR`, optional `monitors` key in backups so older
 backups still restore). It has no foreign key to accounts.
 
 ## Reading the balance (`network/evm`)
@@ -37,7 +37,7 @@ Errors are typed (`RpcException`): `NoNetwork` (unknown host, connect failure), 
 
 mainnet.base.org's chain ends at GlobalSign Root CA, which API 19 devices already trust, so no certificate is bundled.
 
-## When it fires (`features/chainmonitors/MonitorEvaluator`)
+## When it fires (`features/monitors/MonitorEvaluator`)
 
 - Fires once when the balance is **strictly greater** than the threshold while armed, then disarms.
 - Re-arms when the balance is back at or below the threshold, so it can fire again on the next rise.
@@ -45,14 +45,14 @@ mainnet.base.org's chain ends at GlobalSign Root CA, which API 19 devices alread
   notifies on the first check (creation, or after an edit).
 - No balance (a failed fetch): nothing changes, nothing fires.
 
-The state lives in `chain_monitor_states` (`monitorId`, `armed`, `signature`, `lastCheckedAt`, `lastBalance`), a
+The state lives in `monitor_states` (`monitorId`, `armed`, `signature`, `lastCheckedAt`, `lastBalance`), a
 **device-local** table: not synced, not backed up, deleted with its monitor. `signature` is
 `holder|token|threshold`; a state that no longer matches (the monitor was edited here or on another device) is
 discarded and re-seeded. Editing the label or the interval keeps the state.
 
-## When it is checked (`features/chainmonitors/ChainMonitorCheckManager`)
+## When it is checked (`features/monitors/MonitorCheckManager`)
 
-1. **Alarm** (`AlarmManagerMonitorScheduler`, request code 3, `ChainMonitorCheckReceiver`): `onAlarm()` arms the next
+1. **Alarm** (`AlarmManagerMonitorScheduler`, request code 3, `MonitorCheckReceiver`): `onAlarm()` arms the next
    tick first, at the shortest interval among the monitors (nothing is armed, and the alarm is cancelled, when no
    monitor is left), then `check()` fetches only the monitors that are **due** (their interval has elapsed since
    `lastCheckedAt`, with a 1 minute slack for early ticks). Inexact like the other alarms (`setAndAllowWhileIdle` on
@@ -60,7 +60,7 @@ discarded and re-seeded. Editing the label or the interval keeps the state.
 2. **Home refresh** (launch and pull to refresh): `HomeViewModel.refreshMonitors` runs `check(force = true)`, which
    fetches every monitor, then publishes `rows()` (the last known balance of each) for the Home block.
 3. **Saving or deleting a monitor** re-arms (`refreshSchedule`) and, for a save, checks right away.
-4. **App start** (`MainActivity` through `ChainMonitorsViewModel.ensureScheduled`, also asking for the notification
+4. **App start** (`MainActivity` through `MonitorsViewModel.ensureScheduled`, also asking for the notification
    permission when a monitor exists) and **boot** (`BootReceiver`, `ensureScheduled`, which does not touch the database)
    re-arm the alarm.
 
@@ -80,15 +80,15 @@ header opens the Monitors screen. The fifth shortcut (`button_monitors`) opens i
 
 ## Notification
 
-`AndroidMonitorNotifier`: channel `chain_monitors` (API 26+), one notification per monitor (id from the monitor id, so
+`AndroidMonitorNotifier`: channel `monitors` (API 26+), one notification per monitor (id from the monitor id, so
 a repeat replaces it), title "<label>: 1,234.5 USDC", text "Above 0 USDC". Tapping opens the app. Nothing is posted
 without the permission (Android 13+) or with notifications turned off.
 
 ## Tests
 
 `Erc20CodecTest`, `JsonRpcTest`, `HttpErc20BalanceFetcherTest`, `RetryPolicyTest`, `MonitorEvaluatorTest`,
-`ChainMonitorDaoTest`, `ChainMonitorRepositoryTest`, `Migration24To25Test`, `ChainMonitorCheckManagerTest`,
-`ChainMonitorAlarmTest` (scheduler, receiver, boot, notifier, amount format), `ChainMonitorsViewModelTest`,
-`EditChainMonitorDialogTest`, `ChainMonitorsAdapterTest`, `HomeMonitorsAdapterTest`, and the monitor cases of
+`MonitorDaoTest`, `MonitorRepositoryTest`, `Migration24To25Test`, `MonitorCheckManagerTest`,
+`MonitorAlarmTest` (scheduler, receiver, boot, notifier, amount format), `MonitorsViewModelTest`,
+`EditMonitorDialogTest`, `MonitorsAdapterTest`, `HomeMonitorsAdapterTest`, and the monitor cases of
 `SyncRepositoryTest`, `SyncJsonTest`, `SyncRulesTest`, `StampedWritesTest`, `BackupRepositoryTest`,
 `HomeViewModelTest`, `HomeShortcutsAdapterTest` and `HomeFragmentTest`.

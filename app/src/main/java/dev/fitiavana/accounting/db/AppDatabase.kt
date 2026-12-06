@@ -14,9 +14,9 @@ import dev.fitiavana.accounting.features.alerts.GainLossAlert
 import dev.fitiavana.accounting.features.bankaccounts.BankAccount
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountDao
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountTransaction
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorDao
-import dev.fitiavana.accounting.features.chainmonitors.MonitorState
+import dev.fitiavana.accounting.features.monitors.Monitor
+import dev.fitiavana.accounting.features.monitors.MonitorDao
+import dev.fitiavana.accounting.features.monitors.MonitorState
 import dev.fitiavana.accounting.features.balances.AccountBalance
 import dev.fitiavana.accounting.features.balances.AccountBalanceDao
 import dev.fitiavana.accounting.features.exchangerates.ExchangeRateCache
@@ -39,7 +39,7 @@ import dev.fitiavana.accounting.features.transactions.TransactionEntry
     entities = [Account::class, Transaction::class, TransactionEntry::class,
         AccountBalance::class, Instrument::class, ExchangeRateCache::class, AppSettings::class,
         TransactionTemplate::class, TemplateEntry::class, SyncMetaRow::class,
-        GainLossAlert::class, AlertState::class, ChainMonitor::class, MonitorState::class,
+        GainLossAlert::class, AlertState::class, Monitor::class, MonitorState::class,
         BankAccount::class, BankAccountTransaction::class],
     version = AppDatabase.SCHEMA_VERSION
 )
@@ -54,11 +54,11 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun syncMetaDao(): SyncMetaDao
     abstract fun syncDao(): SyncDao
     abstract fun alertDao(): AlertDao
-    abstract fun chainMonitorDao(): ChainMonitorDao
+    abstract fun monitorDao(): MonitorDao
     abstract fun bankAccountDao(): BankAccountDao
 
     companion object {
-        const val SCHEMA_VERSION = 27
+        const val SCHEMA_VERSION = 28
 
         @Volatile
         private var instance: AppDatabase? = null
@@ -512,6 +512,46 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Renames the chain monitor tables to `monitors` / `monitor_states` and their sync kind to
+         * MONITOR. The tables are rebuilt rather than renamed so the foreign key of the states
+         * points at the new table on every SQLite version. Internal so it can be checked against
+         * Room's generated schema.
+         */
+        internal val MIGRATION_27_28 = object : Migration(27, 28) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `monitors` (" +
+                            "`id` TEXT NOT NULL, " +
+                            "`label` TEXT NOT NULL, " +
+                            "`holderAddress` TEXT NOT NULL, " +
+                            "`tokenAddress` TEXT NOT NULL, " +
+                            "`tokenSymbol` TEXT NOT NULL, " +
+                            "`tokenDecimals` INTEGER NOT NULL, " +
+                            "`threshold` TEXT NOT NULL, " +
+                            "`intervalMinutes` INTEGER NOT NULL, " +
+                            "`createdAt` INTEGER NOT NULL, " +
+                            "PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `monitor_states` (" +
+                            "`monitorId` TEXT NOT NULL, " +
+                            "`armed` INTEGER NOT NULL, " +
+                            "`signature` TEXT NOT NULL, " +
+                            "`lastCheckedAt` INTEGER NOT NULL, " +
+                            "`lastBalance` TEXT, " +
+                            "PRIMARY KEY(`monitorId`), " +
+                            "FOREIGN KEY(`monitorId`) REFERENCES `monitors`(`id`) " +
+                            "ON UPDATE NO ACTION ON DELETE CASCADE)"
+                )
+                db.execSQL("INSERT OR IGNORE INTO `monitors` SELECT * FROM `chain_monitors`")
+                db.execSQL("INSERT OR IGNORE INTO `monitor_states` SELECT * FROM `chain_monitor_states`")
+                db.execSQL("DROP TABLE `chain_monitor_states`")
+                db.execSQL("DROP TABLE `chain_monitors`")
+                db.execSQL("UPDATE `sync_meta` SET `kind` = 'MONITOR' WHERE `kind` = 'CHAIN_MONITOR'")
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -545,7 +585,8 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_23_24,
                         MIGRATION_24_25,
                         MIGRATION_25_26,
-                        MIGRATION_26_27
+                        MIGRATION_26_27,
+                        MIGRATION_27_28
                     )
                     .build().also { instance = it }
             }

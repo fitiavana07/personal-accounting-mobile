@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import java.math.BigDecimal
 import java.text.DecimalFormat

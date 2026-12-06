@@ -8,7 +8,7 @@ import dev.fitiavana.accounting.features.accounts.AccountRepository
 import dev.fitiavana.accounting.features.alerts.AlertRepository
 import dev.fitiavana.accounting.features.alerts.AlertTypes
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountRepository
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorRepository
+import dev.fitiavana.accounting.features.monitors.MonitorRepository
 import dev.fitiavana.accounting.features.backup.BackupRepository
 import dev.fitiavana.accounting.features.backup.RestoreResult
 import dev.fitiavana.accounting.features.instruments.Instrument
@@ -224,10 +224,10 @@ class StampedWritesTest {
         val backup = BackupRepository(
             db, db.accountDao(), db.instrumentDao(), db.transactionDao(), db.accountBalanceDao(),
             db.exchangeRateCacheDao(), db.appSettingsDao(), db.templateDao(), db.alertDao(),
-            db.chainMonitorDao(), db.bankAccountDao(), tracker
+            db.monitorDao(), db.bankAccountDao(), tracker
         )
-        val monitors = ChainMonitorRepository(
-            db.chainMonitorDao(), tracker, clock = { 1L }, idGenerator = { "monitor${ids++}" }
+        val monitors = MonitorRepository(
+            db.monitorDao(), tracker, clock = { 1L }, idGenerator = { "monitor${ids++}" }
         )
         val alerts = AlertRepository(db.alertDao(), tracker, clock = { 1L }, idGenerator = { "alert${ids++}" })
         instruments.insert(usd)
@@ -236,7 +236,7 @@ class StampedWritesTest {
         val kept = alerts.create("a1", AlertTypes.CROSSING_ABOVE, 10.0)
         val keptMonitor = monitors.create("Kept", "0x" + "a".repeat(40), "0x" + "b".repeat(40), "USDC", 6, "0", 15)
         val json = backup.export()
-        val keptMonitorStamp = stampOf(SyncKind.CHAIN_MONITOR, keptMonitor.id)
+        val keptMonitorStamp = stampOf(SyncKind.MONITOR, keptMonitor.id)
         val extraMonitor = monitors.create("Extra", "0x" + "c".repeat(40), "0x" + "b".repeat(40), "USDC", 6, "1", 30)
         val usdStamp = stampOf(SyncKind.INSTRUMENT, "USD")
         val keptStamp = stampOf(SyncKind.ALERT, kept.id)
@@ -250,8 +250,8 @@ class StampedWritesTest {
         assertTrue(meta.getValue(key(SyncKind.ALERT, extra.id)).deleted)
         assertEquals(listOf(kept.id), alerts.getAllSync().map { it.id })
 
-        assertTrue(stampOf(SyncKind.CHAIN_MONITOR, keptMonitor.id) > keptMonitorStamp)
-        assertTrue(meta.getValue(key(SyncKind.CHAIN_MONITOR, extraMonitor.id)).deleted)
+        assertTrue(stampOf(SyncKind.MONITOR, keptMonitor.id) > keptMonitorStamp)
+        assertTrue(meta.getValue(key(SyncKind.MONITOR, extraMonitor.id)).deleted)
         assertEquals(listOf(keptMonitor.id), monitors.getAllSync().map { it.id })
 
         assertTrue(stampOf(SyncKind.INSTRUMENT, "USD") > usdStamp)
@@ -266,7 +266,7 @@ class StampedWritesTest {
         val backup = BackupRepository(
             db, db.accountDao(), db.instrumentDao(), db.transactionDao(), db.accountBalanceDao(),
             db.exchangeRateCacheDao(), db.appSettingsDao(), db.templateDao(), db.alertDao(),
-            db.chainMonitorDao(), db.bankAccountDao(), tracker
+            db.monitorDao(), db.bankAccountDao(), tracker
         )
         val bank = BankAccountRepository(db.bankAccountDao(), tracker, clock = { 1L }, idGenerator = { "bank${ids++}" })
         val kept = bank.createAccount("Kept")

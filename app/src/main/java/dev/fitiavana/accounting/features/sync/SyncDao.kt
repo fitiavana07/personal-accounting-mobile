@@ -7,7 +7,7 @@ import dev.fitiavana.accounting.features.accounts.Account
 import dev.fitiavana.accounting.features.alerts.GainLossAlert
 import dev.fitiavana.accounting.features.bankaccounts.BankAccount
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountTransaction
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
+import dev.fitiavana.accounting.features.monitors.Monitor
 import dev.fitiavana.accounting.features.instruments.Instrument
 import dev.fitiavana.accounting.features.settings.AppSettings
 import dev.fitiavana.accounting.features.templates.TemplateEntry
@@ -44,7 +44,7 @@ interface SyncDao {
     fun upsertAlerts(rows: List<GainLossAlert>)
 
     @Upsert
-    fun upsertChainMonitors(rows: List<ChainMonitor>)
+    fun upsertMonitors(rows: List<Monitor>)
 
     @Upsert
     fun upsertBankAccounts(rows: List<BankAccount>)
@@ -76,8 +76,8 @@ interface SyncDao {
     @Query("DELETE FROM gain_loss_alerts WHERE id IN (:ids)")
     fun deleteAlerts(ids: List<String>)
 
-    @Query("DELETE FROM chain_monitors WHERE id IN (:ids)")
-    fun deleteChainMonitors(ids: List<String>)
+    @Query("DELETE FROM monitors WHERE id IN (:ids)")
+    fun deleteMonitors(ids: List<String>)
 
     @Query("DELETE FROM bank_account_transactions WHERE id IN (:ids)")
     fun deleteBankAccountTransactions(ids: List<String>)

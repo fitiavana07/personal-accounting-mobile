@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import dev.fitiavana.accounting.db.AppDatabase
 import dev.fitiavana.accounting.db.inMemoryDatabase
@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [21])
-class ChainMonitorCheckManagerTest {
+class MonitorCheckManagerTest {
 
     private val minute = 60_000L
     private val holderA = "0x" + "a".repeat(40)
@@ -61,22 +61,22 @@ class ChainMonitorCheckManagerTest {
     }
 
     private lateinit var db: AppDatabase
-    private lateinit var repository: ChainMonitorRepository
+    private lateinit var repository: MonitorRepository
     private val fetcher = FakeFetcher()
     private val notifier = FakeNotifier()
     private val scheduler = FakeScheduler()
     private var now = 10_000_000L
-    private lateinit var manager: ChainMonitorCheckManager
+    private lateinit var manager: MonitorCheckManager
     private var ids = 0
 
     @Before
     fun setUp() {
         db = inMemoryDatabase()
-        repository = ChainMonitorRepository(
-            db.chainMonitorDao(), ChangeTracker.forDatabase(db, "dev") { now },
+        repository = MonitorRepository(
+            db.monitorDao(), ChangeTracker.forDatabase(db, "dev") { now },
             clock = { now }, idGenerator = { "m${ids++}" }
         )
-        manager = ChainMonitorCheckManager(repository, fetcher, notifier, scheduler) { now }
+        manager = MonitorCheckManager(repository, fetcher, notifier, scheduler) { now }
     }
 
     @After

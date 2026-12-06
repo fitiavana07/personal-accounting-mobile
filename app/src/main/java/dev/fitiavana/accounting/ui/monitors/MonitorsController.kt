@@ -1,17 +1,17 @@
-package dev.fitiavana.accounting.ui.chainmonitors
+package dev.fitiavana.accounting.ui.monitors
 
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import dev.fitiavana.accounting.AppContainer
 import dev.fitiavana.accounting.R
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
+import dev.fitiavana.accounting.features.monitors.Monitor
 import dev.fitiavana.accounting.ui.alerts.NotificationPermission
 
-/** Adding, editing and deleting chain monitors from an [activity]. */
-class ChainMonitorsController(private val activity: AppCompatActivity) {
+/** Adding, editing and deleting monitors from an [activity]. */
+class MonitorsController(private val activity: AppCompatActivity) {
 
-    val viewModel: ChainMonitorsViewModel
+    val viewModel: MonitorsViewModel
 
     private val notificationPermission = NotificationPermission(activity)
 
@@ -19,12 +19,12 @@ class ChainMonitorsController(private val activity: AppCompatActivity) {
         val container = AppContainer.getInstance(activity)
         viewModel = ViewModelProvider(
             activity,
-            ChainMonitorsViewModelFactory(
-                container.chainMonitorRepository,
+            MonitorsViewModelFactory(
+                container.monitorRepository,
                 container.erc20BalanceFetcher,
-                container.chainMonitorCheckManager
+                container.monitorCheckManager
             )
-        ).get(ChainMonitorsViewModel::class.java)
+        ).get(MonitorsViewModel::class.java)
     }
 
     /** Asks for the notification permission, then opens the new-monitor dialog. */
@@ -33,18 +33,18 @@ class ChainMonitorsController(private val activity: AppCompatActivity) {
         showEditor(null)
     }
 
-    fun edit(monitor: ChainMonitor) = showEditor(monitor)
+    fun edit(monitor: Monitor) = showEditor(monitor)
 
-    fun confirmDelete(monitor: ChainMonitor) {
+    fun confirmDelete(monitor: Monitor) {
         AlertDialog.Builder(activity)
-            .setTitle(R.string.dialog_delete_chain_monitor_title)
-            .setMessage(activity.getString(R.string.dialog_delete_chain_monitor_message, monitor.label))
+            .setTitle(R.string.dialog_delete_monitor_title)
+            .setMessage(activity.getString(R.string.dialog_delete_monitor_message, monitor.label))
             .setPositiveButton(R.string.action_delete) { _, _ -> viewModel.delete(monitor.id) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private fun showEditor(existing: ChainMonitor?) {
-        EditChainMonitorDialog.show(activity, existing) { form, onDone -> viewModel.save(existing, form, onDone) }
+    private fun showEditor(existing: Monitor?) {
+        EditMonitorDialog.show(activity, existing) { form, onDone -> viewModel.save(existing, form, onDone) }
     }
 }

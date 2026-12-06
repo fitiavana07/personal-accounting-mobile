@@ -1,10 +1,10 @@
-package dev.fitiavana.accounting.ui.chainmonitors
+package dev.fitiavana.accounting.ui.monitors
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import androidx.lifecycle.MutableLiveData
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorCheckManager
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorRepository
+import dev.fitiavana.accounting.features.monitors.Monitor
+import dev.fitiavana.accounting.features.monitors.MonitorCheckManager
+import dev.fitiavana.accounting.features.monitors.MonitorRepository
 import dev.fitiavana.accounting.network.evm.Erc20BalanceFetcher
 import dev.fitiavana.accounting.network.evm.Erc20Codec
 import dev.fitiavana.accounting.network.evm.RpcException
@@ -23,15 +23,15 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
-class ChainMonitorsViewModelTest {
+class MonitorsViewModelTest {
 
     @get:Rule
     val instantTaskExecutorRule = InstantTaskExecutorRule()
 
-    private val repository = mock<ChainMonitorRepository>()
+    private val repository = mock<MonitorRepository>()
     private val fetcher = mock<Erc20BalanceFetcher>()
-    private val manager = mock<ChainMonitorCheckManager>()
-    private val monitors = MutableLiveData<List<ChainMonitor>>(emptyList())
+    private val manager = mock<MonitorCheckManager>()
+    private val monitors = MutableLiveData<List<Monitor>>(emptyList())
 
     private val vault = "0xB99B6dF96d4d5448cC0a5B3e0ef7896df9507Cf5"
     private val other = "0x" + "c".repeat(40)
@@ -42,7 +42,7 @@ class ChainMonitorsViewModelTest {
         whenever(fetcher.fetchTokenInfo(Erc20Codec.BASE_USDC)).thenReturn(TokenInfo("USDC", 6))
     }
 
-    private fun viewModel() = ChainMonitorsViewModel(repository, fetcher, manager)
+    private fun viewModel() = MonitorsViewModel(repository, fetcher, manager)
 
     private fun form(
         label: String = "Acres 40 available",
@@ -52,7 +52,7 @@ class ChainMonitorsViewModelTest {
         interval: Int = 15
     ) = MonitorForm(label, holder, token, threshold, interval)
 
-    private val existing = ChainMonitor("m1", "Old", vault, Erc20Codec.BASE_USDC, "USDC", 6, "0", 15, 5L)
+    private val existing = Monitor("m1", "Old", vault, Erc20Codec.BASE_USDC, "USDC", 6, "0", 15, 5L)
 
     // --- validation ---
 
@@ -88,12 +88,12 @@ class ChainMonitorsViewModelTest {
 
     @Test
     fun `parseThreshold normalises the text`() {
-        assertEquals("0", ChainMonitorsViewModel.parseThreshold("0"))
-        assertEquals("0", ChainMonitorsViewModel.parseThreshold("0.000"))
-        assertEquals("2.5", ChainMonitorsViewModel.parseThreshold(" 2,50 "))
-        assertEquals("1000", ChainMonitorsViewModel.parseThreshold("1000"))
-        assertEquals("0.000001", ChainMonitorsViewModel.parseThreshold("0.000001"))
-        assertNull(ChainMonitorsViewModel.parseThreshold("1e3x"))
+        assertEquals("0", MonitorsViewModel.parseThreshold("0"))
+        assertEquals("0", MonitorsViewModel.parseThreshold("0.000"))
+        assertEquals("2.5", MonitorsViewModel.parseThreshold(" 2,50 "))
+        assertEquals("1000", MonitorsViewModel.parseThreshold("1000"))
+        assertEquals("0.000001", MonitorsViewModel.parseThreshold("0.000001"))
+        assertNull(MonitorsViewModel.parseThreshold("1e3x"))
     }
 
     // --- saving ---

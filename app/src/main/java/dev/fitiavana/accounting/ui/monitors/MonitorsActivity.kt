@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.ui.chainmonitors
+package dev.fitiavana.accounting.ui.monitors
 
 import android.content.Context
 import android.content.Intent
@@ -10,31 +10,31 @@ import androidx.recyclerview.widget.RecyclerView
 import dev.fitiavana.accounting.R
 import dev.fitiavana.accounting.ui.common.UiUtils
 
-/** The chain monitors: notifications when a contract's token balance on Base goes above an amount. */
-class ChainMonitorsActivity : AppCompatActivity() {
+/** The monitors: notifications when a contract's token balance on Base goes above an amount. */
+class MonitorsActivity : AppCompatActivity() {
 
     companion object {
-        fun intent(context: Context): Intent = Intent(context, ChainMonitorsActivity::class.java)
+        fun intent(context: Context): Intent = Intent(context, MonitorsActivity::class.java)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_chain_monitors)
+        setContentView(R.layout.activity_monitors)
 
         UiUtils.setupActionBar(this)
-        title = getString(R.string.title_chain_monitors)
+        title = getString(R.string.title_monitors)
 
-        val controller = ChainMonitorsController(this)
+        val controller = MonitorsController(this)
 
-        val adapter = ChainMonitorsAdapter(
+        val adapter = MonitorsAdapter(
             onClick = controller::edit,
             onDelete = controller::confirmDelete
         )
-        val recycler = findViewById<RecyclerView>(R.id.recycler_chain_monitors).apply {
-            layoutManager = LinearLayoutManager(this@ChainMonitorsActivity)
+        val recycler = findViewById<RecyclerView>(R.id.recycler_monitors).apply {
+            layoutManager = LinearLayoutManager(this@MonitorsActivity)
             this.adapter = adapter
         }
-        val emptyView = findViewById<View>(R.id.text_chain_monitors_empty)
+        val emptyView = findViewById<View>(R.id.text_monitors_empty)
 
         controller.viewModel.items.observe(this) { items ->
             adapter.submit(items)
@@ -43,7 +43,7 @@ class ChainMonitorsActivity : AppCompatActivity() {
             emptyView.visibility = if (hasItems) View.GONE else View.VISIBLE
         }
 
-        findViewById<View>(R.id.button_add_chain_monitor).setOnClickListener { controller.add() }
+        findViewById<View>(R.id.button_add_monitor).setOnClickListener { controller.add() }
     }
 
     override fun onSupportNavigateUp(): Boolean {

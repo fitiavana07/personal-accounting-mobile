@@ -7,7 +7,7 @@ import dev.fitiavana.accounting.features.instruments.Instrument
 import dev.fitiavana.accounting.features.alerts.GainLossAlert
 import dev.fitiavana.accounting.features.bankaccounts.BankAccount
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountTransaction
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
+import dev.fitiavana.accounting.features.monitors.Monitor
 import dev.fitiavana.accounting.features.settings.AppSettings
 import dev.fitiavana.accounting.features.templates.TemplateEntry
 import dev.fitiavana.accounting.features.templates.TransactionTemplate
@@ -127,7 +127,7 @@ internal fun alertFromJson(json: JSONObject) = GainLossAlert(
     createdAt = json.getLong("createdAt")
 )
 
-internal fun ChainMonitor.toJson() = JSONObject().apply {
+internal fun Monitor.toJson() = JSONObject().apply {
     put("id", id)
     put("label", label)
     put("holderAddress", holderAddress)
@@ -139,7 +139,7 @@ internal fun ChainMonitor.toJson() = JSONObject().apply {
     put("createdAt", createdAt)
 }
 
-internal fun chainMonitorFromJson(json: JSONObject) = ChainMonitor(
+internal fun monitorFromJson(json: JSONObject) = Monitor(
     id = json.getString("id"),
     label = json.getString("label"),
     holderAddress = json.getString("holderAddress"),

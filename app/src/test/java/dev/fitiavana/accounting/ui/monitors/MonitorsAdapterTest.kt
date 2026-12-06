@@ -1,11 +1,11 @@
-package dev.fitiavana.accounting.ui.chainmonitors
+package dev.fitiavana.accounting.ui.monitors
 
 import android.view.ContextThemeWrapper
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import dev.fitiavana.accounting.R
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
+import dev.fitiavana.accounting.features.monitors.Monitor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,16 +15,16 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [21])
-class ChainMonitorsAdapterTest {
+class MonitorsAdapterTest {
 
-    private val monitor = ChainMonitor(
+    private val monitor = Monitor(
         "m", "Acres 40 available", "0xB99B6dF96d4d5448cC0a5B3e0ef7896df9507Cf5",
         "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "USDC", 6, "1000.5", 30, 1L
     )
 
-    private fun bind(clicked: MutableList<ChainMonitor> = mutableListOf(), deleted: MutableList<ChainMonitor> = mutableListOf()): ChainMonitorsAdapter.ViewHolder {
+    private fun bind(clicked: MutableList<Monitor> = mutableListOf(), deleted: MutableList<Monitor> = mutableListOf()): MonitorsAdapter.ViewHolder {
         val context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.Theme_Accounting)
-        val adapter = ChainMonitorsAdapter(onClick = { clicked += it }, onDelete = { deleted += it })
+        val adapter = MonitorsAdapter(onClick = { clicked += it }, onDelete = { deleted += it })
         adapter.submit(listOf(monitor))
         val holder = adapter.onCreateViewHolder(FrameLayout(context), 0)
         adapter.onBindViewHolder(holder, 0)
@@ -44,8 +44,8 @@ class ChainMonitorsAdapterTest {
 
     @Test
     fun `tapping the card edits and the bin deletes`() {
-        val clicked = mutableListOf<ChainMonitor>()
-        val deleted = mutableListOf<ChainMonitor>()
+        val clicked = mutableListOf<Monitor>()
+        val deleted = mutableListOf<Monitor>()
         val view = bind(clicked, deleted).itemView
 
         view.performClick()

@@ -52,11 +52,11 @@ class SyncRulesTest {
     }
 
     @Test
-    fun `two chain monitors with the same id are a violation`() {
-        assertNull(SyncRules.violation(valid.copy(chainMonitors = listOf(SyncFixtures.chainMonitor("m")))))
+    fun `two monitors with the same id are a violation`() {
+        assertNull(SyncRules.violation(valid.copy(monitors = listOf(SyncFixtures.monitor("m")))))
         assertNotNull(
             SyncRules.violation(
-                valid.copy(chainMonitors = listOf(SyncFixtures.chainMonitor("m"), SyncFixtures.chainMonitor("m")))
+                valid.copy(monitors = listOf(SyncFixtures.monitor("m"), SyncFixtures.monitor("m")))
             )
         )
     }

@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.ui.chainmonitors
+package dev.fitiavana.accounting.ui.monitors
 
 import android.content.Context
 import android.text.Editable
@@ -10,7 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import dev.fitiavana.accounting.R
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
+import dev.fitiavana.accounting.features.monitors.Monitor
 import dev.fitiavana.accounting.network.evm.Erc20Codec
 
 /**
@@ -18,14 +18,14 @@ import dev.fitiavana.accounting.network.evm.Erc20Codec
  * save is over: with an error the dialog stays open and shows it on the matching field, with null it closes.
  * The dialog is busy (Save disabled) in between, as saving reads the token from the chain.
  */
-object EditChainMonitorDialog {
+object EditMonitorDialog {
 
     fun show(
         context: Context,
-        existing: ChainMonitor?,
+        existing: Monitor?,
         onSave: (form: MonitorForm, onDone: (MonitorSaveError?) -> Unit) -> Unit
     ) {
-        val content = LayoutInflater.from(context).inflate(R.layout.dialog_edit_chain_monitor, null)
+        val content = LayoutInflater.from(context).inflate(R.layout.dialog_edit_monitor, null)
         val fields = Field.values().associateWith { Binding(content, it) }
         val intervalGroup = content.findViewById<RadioGroup>(R.id.group_monitor_interval)
 
@@ -37,7 +37,7 @@ object EditChainMonitorDialog {
         fields.values.forEach { it.clearErrorOnTyping() }
 
         val dialog = AlertDialog.Builder(context)
-            .setTitle(if (existing == null) R.string.dialog_edit_chain_monitor_title_new else R.string.dialog_edit_chain_monitor_title_edit)
+            .setTitle(if (existing == null) R.string.dialog_edit_monitor_title_new else R.string.dialog_edit_monitor_title_edit)
             .setView(content)
             .setPositiveButton(R.string.action_save, null)
             .setNegativeButton(android.R.string.cancel, null)
@@ -104,12 +104,12 @@ object EditChainMonitorDialog {
     }
 
     private fun MonitorSaveError.message() = when (this) {
-        MonitorSaveError.LABEL -> R.string.error_chain_monitor_label
-        MonitorSaveError.HOLDER -> R.string.error_chain_monitor_holder
-        MonitorSaveError.TOKEN -> R.string.error_chain_monitor_token
-        MonitorSaveError.THRESHOLD -> R.string.error_chain_monitor_threshold
-        MonitorSaveError.NOT_A_TOKEN -> R.string.error_chain_monitor_not_a_token
-        MonitorSaveError.NO_NETWORK -> R.string.error_chain_monitor_no_network
-        MonitorSaveError.FAILED -> R.string.error_chain_monitor_failed
+        MonitorSaveError.LABEL -> R.string.error_monitor_label
+        MonitorSaveError.HOLDER -> R.string.error_monitor_holder
+        MonitorSaveError.TOKEN -> R.string.error_monitor_token
+        MonitorSaveError.THRESHOLD -> R.string.error_monitor_threshold
+        MonitorSaveError.NOT_A_TOKEN -> R.string.error_monitor_not_a_token
+        MonitorSaveError.NO_NETWORK -> R.string.error_monitor_no_network
+        MonitorSaveError.FAILED -> R.string.error_monitor_failed
     }
 }

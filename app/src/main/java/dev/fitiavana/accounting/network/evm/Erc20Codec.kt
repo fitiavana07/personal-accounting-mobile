@@ -3,7 +3,7 @@ package dev.fitiavana.accounting.network.evm
 import java.math.BigDecimal
 import java.math.BigInteger
 
-/** ABI encoding/decoding for the three read-only ERC-20 calls the chain monitors need. Pure, no I/O. */
+/** ABI encoding/decoding for the three read-only ERC-20 calls the monitors need. Pure, no I/O. */
 object Erc20Codec {
     /** Native USDC on Base. */
     const val BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"

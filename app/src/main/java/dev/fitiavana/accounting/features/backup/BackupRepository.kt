@@ -5,8 +5,8 @@ import dev.fitiavana.accounting.features.alerts.GainLossAlert
 import dev.fitiavana.accounting.features.bankaccounts.BankAccount
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountDao
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountTransaction
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorDao
+import dev.fitiavana.accounting.features.monitors.Monitor
+import dev.fitiavana.accounting.features.monitors.MonitorDao
 import dev.fitiavana.accounting.features.balances.AccountBalanceDao
 import dev.fitiavana.accounting.features.accounts.AccountDao
 import dev.fitiavana.accounting.features.exchangerates.ExchangeRateCacheDao
@@ -65,7 +65,7 @@ class BackupRepository(
     private val appSettingsDao: AppSettingsDao,
     private val templateDao: TemplateDao,
     private val alertDao: AlertDao,
-    private val chainMonitorDao: ChainMonitorDao,
+    private val monitorDao: MonitorDao,
     private val bankAccountDao: BankAccountDao,
     private val tracker: ChangeTracker
 ) {
@@ -103,10 +103,10 @@ class BackupRepository(
         root.put(
             KEY_ALERTS,
             alertDao.getAllSync().toJsonArray { it.toJson() })
-        // Same for the chain monitors: only their configuration.
+        // Same for the monitors: only their configuration.
         root.put(
-            KEY_CHAIN_MONITORS,
-            chainMonitorDao.getAllSync().toJsonArray { it.toJson() })
+            KEY_MONITORS,
+            monitorDao.getAllSync().toJsonArray { it.toJson() })
         root.put(
             KEY_BANK_ACCOUNTS,
             bankAccountDao.getAllAccountsSync().toJsonArray { it.toJson() })
@@ -151,7 +151,7 @@ class BackupRepository(
         val templates: List<TransactionTemplate>
         val templateEntries: List<TemplateEntry>
         val alerts: List<GainLossAlert>
-        val chainMonitors: List<ChainMonitor>
+        val monitors: List<Monitor>
         val bankAccounts: List<BankAccount>
         val bankTransactions: List<BankAccountTransaction>
         try {
@@ -175,9 +175,10 @@ class BackupRepository(
             // Optional: backups made before alerts existed have none.
             alerts = (root.optJSONArray(KEY_ALERTS) ?: JSONArray())
                 .toList { alertFromJson(it) }
-            // Optional: backups made before chain monitors existed have none.
-            chainMonitors = (root.optJSONArray(KEY_CHAIN_MONITORS) ?: JSONArray())
-                .toList { chainMonitorFromJson(it) }
+            // Optional: backups made before monitors existed have none.
+            // Backups made before the rename (schema 28) store them under the old key.
+            monitors = (root.optJSONArray(KEY_MONITORS) ?: root.optJSONArray(LEGACY_KEY_CHAIN_MONITORS) ?: JSONArray())
+                .toList { monitorFromJson(it) }
             // Optional: backups made before bank accounts existed have none.
             bankAccounts = (root.optJSONArray(KEY_BANK_ACCOUNTS) ?: JSONArray())
                 .toList { bankAccountFromJson(it) }
@@ -195,7 +196,7 @@ class BackupRepository(
         database.runInTransaction {
             // Delete children before parents to respect RESTRICT foreign keys.
             alertDao.deleteAll()
-            chainMonitorDao.deleteAll()
+            monitorDao.deleteAll()
             bankAccountDao.deleteAllAccounts() // the foreign key cascade removes their transactions
             templateDao.deleteAllEntries()
             templateDao.deleteAllTemplates()
@@ -216,7 +217,7 @@ class BackupRepository(
             templateDao.insertTemplates(templates)
             templateDao.insertEntries(templateEntries)
             alertDao.insertAll(alerts)
-            chainMonitorDao.insertAll(chainMonitors)
+            monitorDao.insertAll(monitors)
             bankAccountDao.insertAccounts(bankAccounts)
             bankAccountDao.insertTransactions(bankTransactions)
             if (settings != null) {
@@ -231,7 +232,7 @@ class BackupRepository(
                         transactions.map { RecordKey(SyncKind.TRANSACTION, it.id) } +
                         templates.map { RecordKey(SyncKind.TEMPLATE, it.id) } +
                         alerts.map { RecordKey(SyncKind.ALERT, it.id) } +
-                        chainMonitors.map { RecordKey(SyncKind.CHAIN_MONITOR, it.id) } +
+                        monitors.map { RecordKey(SyncKind.MONITOR, it.id) } +
                         bankAccounts.map { RecordKey(SyncKind.BANK_ACCOUNT, it.id) } +
                         bankTransactions.map { RecordKey(SyncKind.BANK_ACCOUNT_TRANSACTION, it.id) } +
                         listOfNotNull(
@@ -261,7 +262,8 @@ class BackupRepository(
         private const val KEY_TEMPLATES = "transactionTemplates"
         private const val KEY_TEMPLATE_ENTRIES = "templateEntries"
         private const val KEY_ALERTS = "gainLossAlerts"
-        private const val KEY_CHAIN_MONITORS = "chainMonitors"
+        private const val KEY_MONITORS = "monitors"
+        private const val LEGACY_KEY_CHAIN_MONITORS = "chainMonitors"
         private const val KEY_BANK_ACCOUNTS = "bankAccounts"
         private const val KEY_BANK_ACCOUNT_TRANSACTIONS = "bankAccountTransactions"
     }

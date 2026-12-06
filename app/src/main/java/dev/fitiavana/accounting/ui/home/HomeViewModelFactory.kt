@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import dev.fitiavana.accounting.features.accounts.AccountRepository
 import dev.fitiavana.accounting.features.alerts.AlertCheckManager
 import dev.fitiavana.accounting.features.balances.BalanceRepository
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorCheckManager
+import dev.fitiavana.accounting.features.monitors.MonitorCheckManager
 import dev.fitiavana.accounting.features.exchangerates.ExchangeRateRepository
 import dev.fitiavana.accounting.features.exchangerates.RateRefresher
 import dev.fitiavana.accounting.features.instruments.InstrumentRepository
@@ -21,7 +21,7 @@ class HomeViewModelFactory(
     private val p2pPriceRepository: P2pPriceRepository,
     private val rateRefresher: RateRefresher,
     private val alertCheckManager: AlertCheckManager,
-    private val chainMonitorCheckManager: ChainMonitorCheckManager
+    private val monitorCheckManager: MonitorCheckManager
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         @Suppress("UNCHECKED_CAST")
@@ -34,7 +34,7 @@ class HomeViewModelFactory(
             p2pPriceRepository,
             rateRefresher,
             alertCheckManager,
-            chainMonitorCheckManager
+            monitorCheckManager
         ) as T
     }
 }

@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import dev.fitiavana.accounting.network.evm.Erc20BalanceFetcher
 import dev.fitiavana.accounting.network.evm.RpcException
@@ -19,16 +19,16 @@ interface MonitorNotifier {
  * A monitor with the last balance read for it, in token units, and when it was read (epoch millis).
  * Both are null if none was read yet; a failed fetch leaves them at the last successful reading.
  */
-data class MonitorRow(val monitor: ChainMonitor, val lastBalance: String?, val lastCheckedAt: Long? = null)
+data class MonitorRow(val monitor: Monitor, val lastBalance: String?, val lastCheckedAt: Long? = null)
 
 /**
- * Checks the chain monitors. One alarm ticks at the shortest monitor interval and [check] fetches only the
+ * Checks the monitors. One alarm ticks at the shortest monitor interval and [check] fetches only the
  * monitors that are due, so a 30 minute monitor is not fetched at every 15 minute tick. A failed fetch leaves
  * the monitor's state alone (it stays due, so the next tick retries) and never notifies; no internet stops
  * the remaining fetches of that run. Everything is synchronous: call it off the main thread.
  */
-class ChainMonitorCheckManager(
-    private val repository: ChainMonitorRepository,
+class MonitorCheckManager(
+    private val repository: MonitorRepository,
     private val fetcher: Erc20BalanceFetcher,
     private val notifier: MonitorNotifier,
     private val scheduler: MonitorScheduler,
@@ -99,7 +99,7 @@ class ChainMonitorCheckManager(
         if (interval == null) scheduler.cancel() else scheduler.scheduleAt(clock() + interval)
     }
 
-    private fun nextTickMillis(monitors: List<ChainMonitor>): Long? =
+    private fun nextTickMillis(monitors: List<Monitor>): Long? =
         monitors.minOfOrNull { it.intervalMinutes }?.let { it * 60_000L }
 
     companion object {

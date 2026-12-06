@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -10,8 +10,8 @@ import java.math.BigDecimal
  * (a decimal in token units, kept as text so it is exact; 0 is valid). [tokenSymbol] and [tokenDecimals] are
  * read from the token when the monitor is saved. The balance is fetched about every [intervalMinutes].
  */
-@Entity(tableName = "chain_monitors")
-data class ChainMonitor(
+@Entity(tableName = "monitors")
+data class Monitor(
     @PrimaryKey val id: String,
     val label: String,
     val holderAddress: String,
@@ -34,14 +34,14 @@ data class ChainMonitor(
 
 /**
  * Device-local detection state of a monitor; never synced or backed up. [signature] is the monitor's
- * [ChainMonitor.signature] when the state was written, so a stale state is discarded and re-seeded.
+ * [Monitor.signature] when the state was written, so a stale state is discarded and re-seeded.
  * [lastBalance] is the last balance read, in token units, for display when a fetch fails.
  */
 @Entity(
-    tableName = "chain_monitor_states",
+    tableName = "monitor_states",
     foreignKeys = [
         ForeignKey(
-            entity = ChainMonitor::class,
+            entity = Monitor::class,
             parentColumns = ["id"],
             childColumns = ["monitorId"],
             onDelete = ForeignKey.CASCADE

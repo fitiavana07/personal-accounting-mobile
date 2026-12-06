@@ -3,7 +3,7 @@ package dev.fitiavana.accounting.features.sync
 import dev.fitiavana.accounting.features.accounts.AccountDao
 import dev.fitiavana.accounting.features.alerts.AlertDao
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountDao
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorDao
+import dev.fitiavana.accounting.features.monitors.MonitorDao
 import dev.fitiavana.accounting.features.instruments.InstrumentDao
 import dev.fitiavana.accounting.features.settings.AppSettingsDao
 import dev.fitiavana.accounting.features.templates.TemplateDao
@@ -35,7 +35,7 @@ class SyncRepository(
     private val transactionDao: TransactionDao,
     private val templateDao: TemplateDao,
     private val alertDao: AlertDao,
-    private val chainMonitorDao: ChainMonitorDao,
+    private val monitorDao: MonitorDao,
     private val bankAccountDao: BankAccountDao,
     private val appSettingsDao: AppSettingsDao,
     private val schemaVersion: Int,
@@ -67,7 +67,7 @@ class SyncRepository(
             templates = templateDao.getAllTemplatesSync(),
             templateEntries = templateDao.getAllEntriesSync(),
             alerts = alertDao.getAllSync(),
-            chainMonitors = chainMonitorDao.getAllSync(),
+            monitors = monitorDao.getAllSync(),
             settings = appSettingsDao.getSync(),
             bankAccounts = bankAccountDao.getAllAccountsSync(),
             bankAccountTransactions = bankAccountDao.getAllTransactionsSync(),
@@ -110,7 +110,7 @@ class SyncRepository(
         templates = merged(SyncKind.TEMPLATE, { it.id }, local.templates, remote.templates, merge),
         templateEntries = merged(SyncKind.TEMPLATE, { it.templateId }, local.templateEntries, remote.templateEntries, merge),
         alerts = merged(SyncKind.ALERT, { it.id }, local.alerts, remote.alerts, merge),
-        chainMonitors = merged(SyncKind.CHAIN_MONITOR, { it.id }, local.chainMonitors, remote.chainMonitors, merge),
+        monitors = merged(SyncKind.MONITOR, { it.id }, local.monitors, remote.monitors, merge),
         settings = mergedSettings(local, remote, merge),
         bankAccounts = merged(SyncKind.BANK_ACCOUNT, { it.id }, local.bankAccounts, remote.bankAccounts, merge),
         bankAccountTransactions = merged(
@@ -147,7 +147,7 @@ class SyncRepository(
         val removedTemplateEntries = removed(before.templateEntries, after.templateEntries) { it.id }
         val removedTemplates = removed(before.templates, after.templates) { it.id }
         val removedAlerts = removed(before.alerts, after.alerts) { it.id }
-        val removedChainMonitors = removed(before.chainMonitors, after.chainMonitors) { it.id }
+        val removedMonitors = removed(before.monitors, after.monitors) { it.id }
         val removedAccounts = removed(before.accounts, after.accounts) { it.id }
         val removedInstruments = removed(before.instruments, after.instruments) { it.code }
         val instruments = changed(before.instruments, after.instruments)
@@ -157,7 +157,7 @@ class SyncRepository(
         val templates = changed(before.templates, after.templates)
         val templateEntries = changed(before.templateEntries, after.templateEntries)
         val alerts = changed(before.alerts, after.alerts)
-        val chainMonitors = changed(before.chainMonitors, after.chainMonitors)
+        val monitors = changed(before.monitors, after.monitors)
         val removedBankTransactions = removed(before.bankAccountTransactions, after.bankAccountTransactions) { it.id }
         val removedBankAccounts = removed(before.bankAccounts, after.bankAccounts) { it.id }
         val bankAccounts = changed(before.bankAccounts, after.bankAccounts)
@@ -165,7 +165,7 @@ class SyncRepository(
 
         removedBankTransactions.inChunks(syncDao::deleteBankAccountTransactions)
         removedAlerts.inChunks(syncDao::deleteAlerts)
-        removedChainMonitors.inChunks(syncDao::deleteChainMonitors)
+        removedMonitors.inChunks(syncDao::deleteMonitors)
         removedTransactionEntries.inChunks(syncDao::deleteTransactionEntries)
         removedTransactions.inChunks(syncDao::deleteTransactions)
         removedTemplateEntries.inChunks(syncDao::deleteTemplateEntries)
@@ -179,7 +179,7 @@ class SyncRepository(
         syncDao.upsertTemplates(templates)
         syncDao.upsertTemplateEntries(templateEntries)
         syncDao.upsertAlerts(alerts)
-        syncDao.upsertChainMonitors(chainMonitors)
+        syncDao.upsertMonitors(monitors)
         syncDao.upsertBankAccounts(bankAccounts)
         removedBankAccounts.inChunks(syncDao::deleteBankAccounts)
         syncDao.upsertBankAccountTransactions(bankTransactions)
@@ -188,11 +188,11 @@ class SyncRepository(
         if (settingsChanged) after.settings?.let(syncDao::upsertSettings) ?: syncDao.deleteSettings()
 
         return settingsChanged || listOf(
-            removedTransactionEntries, removedTransactions, removedTemplateEntries, removedTemplates, removedAlerts, removedChainMonitors,
+            removedTransactionEntries, removedTransactions, removedTemplateEntries, removedTemplates, removedAlerts, removedMonitors,
             removedAccounts, removedInstruments, removedBankTransactions, removedBankAccounts,
         ).any { it.isNotEmpty() } || listOf(
             instruments, accounts, transactions, transactionEntries, templates, templateEntries, alerts,
-            chainMonitors, bankAccounts, bankTransactions,
+            monitors, bankAccounts, bankTransactions,
         ).any { it.isNotEmpty() }
     }
 

@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import dev.fitiavana.accounting.db.AppDatabase
 import dev.fitiavana.accounting.db.inMemoryDatabase
@@ -13,20 +13,20 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [21])
-class ChainMonitorDaoTest {
+class MonitorDaoTest {
     private lateinit var db: AppDatabase
-    private lateinit var dao: ChainMonitorDao
+    private lateinit var dao: MonitorDao
 
     @Before
     fun setUp() {
         db = inMemoryDatabase()
-        dao = db.chainMonitorDao()
+        dao = db.monitorDao()
     }
 
     @After
     fun tearDown() = db.close()
 
-    private fun monitor(id: String, createdAt: Long = 1L, threshold: String = "0") = ChainMonitor(
+    private fun monitor(id: String, createdAt: Long = 1L, threshold: String = "0") = Monitor(
         id, "Label $id", "0x" + "a".repeat(40), "0x" + "b".repeat(40), "USDC", 6, threshold, 15, createdAt
     )
 
@@ -90,7 +90,7 @@ class ChainMonitorDaoTest {
 
         dao.deleteAll()
 
-        assertEquals(emptyList<ChainMonitor>(), dao.getAllSync())
+        assertEquals(emptyList<Monitor>(), dao.getAllSync())
         assertEquals(emptyList<MonitorState>(), dao.getAllStatesSync())
     }
 }

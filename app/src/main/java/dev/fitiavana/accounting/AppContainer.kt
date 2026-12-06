@@ -8,11 +8,11 @@ import dev.fitiavana.accounting.features.alerts.AlarmManagerAlertScheduler
 import dev.fitiavana.accounting.features.alerts.AlertCheckManager
 import dev.fitiavana.accounting.features.alerts.AlertRepository
 import dev.fitiavana.accounting.features.alerts.AndroidAlertNotifier
-import dev.fitiavana.accounting.features.chainmonitors.AlarmManagerMonitorScheduler
-import dev.fitiavana.accounting.features.chainmonitors.AndroidMonitorNotifier
+import dev.fitiavana.accounting.features.monitors.AlarmManagerMonitorScheduler
+import dev.fitiavana.accounting.features.monitors.AndroidMonitorNotifier
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountRepository
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorCheckManager
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorRepository
+import dev.fitiavana.accounting.features.monitors.MonitorCheckManager
+import dev.fitiavana.accounting.features.monitors.MonitorRepository
 import dev.fitiavana.accounting.network.evm.HttpErc20BalanceFetcher
 import dev.fitiavana.accounting.features.backup.AlarmManagerBackupScheduler
 import dev.fitiavana.accounting.features.backup.AutoBackupManager
@@ -103,11 +103,11 @@ class AppContainer private constructor(context: Context) {
         AndroidAlertNotifier(context),
         AlarmManagerAlertScheduler(context)
     )
-    val chainMonitorRepository = ChainMonitorRepository(database.chainMonitorDao(), changeTracker)
+    val monitorRepository = MonitorRepository(database.monitorDao(), changeTracker)
     val bankAccountRepository = BankAccountRepository(database.bankAccountDao(), changeTracker)
     val erc20BalanceFetcher = HttpErc20BalanceFetcher(client = httpClient)
-    val chainMonitorCheckManager = ChainMonitorCheckManager(
-        chainMonitorRepository,
+    val monitorCheckManager = MonitorCheckManager(
+        monitorRepository,
         erc20BalanceFetcher,
         AndroidMonitorNotifier(context),
         AlarmManagerMonitorScheduler(context)
@@ -139,7 +139,7 @@ class AppContainer private constructor(context: Context) {
         database.appSettingsDao(),
         database.templateDao(),
         database.alertDao(),
-        database.chainMonitorDao(),
+        database.monitorDao(),
         database.bankAccountDao(),
         changeTracker
     )
@@ -154,7 +154,7 @@ class AppContainer private constructor(context: Context) {
         transactionDao = database.transactionDao(),
         templateDao = database.templateDao(),
         alertDao = database.alertDao(),
-        chainMonitorDao = database.chainMonitorDao(),
+        monitorDao = database.monitorDao(),
         bankAccountDao = database.bankAccountDao(),
         appSettingsDao = database.appSettingsDao(),
         schemaVersion = AppDatabase.SCHEMA_VERSION,

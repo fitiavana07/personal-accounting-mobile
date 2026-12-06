@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import android.app.AlarmManager
 import android.app.NotificationManager
@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26])
-class ChainMonitorAlarmTest {
+class MonitorAlarmTest {
 
     private lateinit var context: Context
     private lateinit var alarmManager: AlarmManager
@@ -52,8 +52,8 @@ class ChainMonitorAlarmTest {
         assertEquals(AlarmManager.RTC_WAKEUP, alarm.getType())
         @Suppress("DEPRECATION")
         val intent = shadowOf(alarm.operation).savedIntent
-        assertEquals(ChainMonitorCheckReceiver::class.java.name, intent.component?.className)
-        assertEquals(ChainMonitorCheckReceiver.ACTION_MONITOR_CHECK, intent.action)
+        assertEquals(MonitorCheckReceiver::class.java.name, intent.component?.className)
+        assertEquals(MonitorCheckReceiver.ACTION_MONITOR_CHECK, intent.action)
     }
 
     @Test
@@ -82,21 +82,21 @@ class ChainMonitorAlarmTest {
 
     @Test
     fun `the alarm broadcast runs the check`() {
-        val manager = mock<ChainMonitorCheckManager>()
-        val receiver = ChainMonitorCheckReceiver().apply {
+        val manager = mock<MonitorCheckManager>()
+        val receiver = MonitorCheckReceiver().apply {
             managerProvider = { manager }
             runInBackground = { it() }
         }
 
-        receiver.onReceive(context, Intent(ChainMonitorCheckReceiver.ACTION_MONITOR_CHECK))
+        receiver.onReceive(context, Intent(MonitorCheckReceiver.ACTION_MONITOR_CHECK))
 
         verify(manager).onAlarm()
     }
 
     @Test
     fun `an unrelated broadcast to the monitor receiver is ignored`() {
-        val manager = mock<ChainMonitorCheckManager>()
-        val receiver = ChainMonitorCheckReceiver().apply {
+        val manager = mock<MonitorCheckManager>()
+        val receiver = MonitorCheckReceiver().apply {
             managerProvider = { manager }
             runInBackground = { it() }
         }
@@ -108,12 +108,12 @@ class ChainMonitorAlarmTest {
 
     @Test
     fun `boot completed re-arms the monitor alarm`() {
-        val manager = mock<ChainMonitorCheckManager>()
+        val manager = mock<MonitorCheckManager>()
         val receiver = BootReceiver().apply {
             managerProvider = { mock<AutoBackupManager>() }
             cloudManagerProvider = { mock() }
             alertManagerProvider = { mock() }
-            chainMonitorManagerProvider = { manager }
+            monitorManagerProvider = { manager }
         }
 
         receiver.onReceive(context, Intent(Intent.ACTION_BOOT_COMPLETED))
@@ -124,7 +124,7 @@ class ChainMonitorAlarmTest {
     // --- notifier ---
 
     private fun fired(balance: String, threshold: String = "0", label: String = "Acres 40 available") = FiredMonitor(
-        ChainMonitor(
+        Monitor(
             "m1", label, "0x" + "a".repeat(40), "0x" + "b".repeat(40), "USDC", 6, threshold, 15, 1L
         ),
         BigDecimal(balance)

@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -16,7 +16,7 @@ import dev.fitiavana.accounting.R
 
 /**
  * Posts one notification per fired monitor. Tapping it opens the app. Posted from
- * [ChainMonitorCheckManager], which may run with no screen open.
+ * [MonitorCheckManager], which may run with no screen open.
  */
 class AndroidMonitorNotifier(context: Context) : MonitorNotifier {
 
@@ -39,13 +39,13 @@ class AndroidMonitorNotifier(context: Context) : MonitorNotifier {
             .setSmallIcon(android.R.drawable.stat_notify_error)
             .setContentTitle(
                 appContext.getString(
-                    R.string.chain_monitor_notification_title,
+                    R.string.monitor_notification_title,
                     monitor.label, MonitorAmount.format(fired.balance), monitor.tokenSymbol
                 )
             )
             .setContentText(
                 appContext.getString(
-                    R.string.chain_monitor_notification_text,
+                    R.string.monitor_notification_text,
                     MonitorAmount.format(monitor.thresholdValue), monitor.tokenSymbol
                 )
             )
@@ -58,7 +58,7 @@ class AndroidMonitorNotifier(context: Context) : MonitorNotifier {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < 26) return
         val channel = NotificationChannel(
-            CHANNEL_ID, appContext.getString(R.string.chain_monitor_notification_channel), NotificationManager.IMPORTANCE_DEFAULT
+            CHANNEL_ID, appContext.getString(R.string.monitor_notification_channel), NotificationManager.IMPORTANCE_DEFAULT
         )
         (appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)
     }

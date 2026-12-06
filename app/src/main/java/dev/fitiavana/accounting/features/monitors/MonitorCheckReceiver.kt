@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -6,11 +6,11 @@ import android.content.Intent
 import dev.fitiavana.accounting.AppContainer
 
 /** Fires when the monitor alarm goes off, even if the app is not running. */
-class ChainMonitorCheckReceiver : BroadcastReceiver() {
+class MonitorCheckReceiver : BroadcastReceiver() {
 
     /** Swappable so tests can use a fake manager and run the work inline. */
-    internal var managerProvider: (Context) -> ChainMonitorCheckManager =
-        { AppContainer.getInstance(it.applicationContext).chainMonitorCheckManager }
+    internal var managerProvider: (Context) -> MonitorCheckManager =
+        { AppContainer.getInstance(it.applicationContext).monitorCheckManager }
     internal var runInBackground: (() -> Unit) -> Unit = { Thread(it).start() }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -28,6 +28,6 @@ class ChainMonitorCheckReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_MONITOR_CHECK = "dev.fitiavana.accounting.action.CHAIN_MONITOR_CHECK"
+        const val ACTION_MONITOR_CHECK = "dev.fitiavana.accounting.action.MONITOR_CHECK"
     }
 }

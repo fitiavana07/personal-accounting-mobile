@@ -1,13 +1,13 @@
-package dev.fitiavana.accounting.ui.chainmonitors
+package dev.fitiavana.accounting.ui.monitors
 
 import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorCheckManager
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorRepository
+import dev.fitiavana.accounting.features.monitors.Monitor
+import dev.fitiavana.accounting.features.monitors.MonitorCheckManager
+import dev.fitiavana.accounting.features.monitors.MonitorRepository
 import dev.fitiavana.accounting.network.evm.Erc20BalanceFetcher
 import dev.fitiavana.accounting.network.evm.Erc20Codec
 import dev.fitiavana.accounting.network.evm.RpcException
@@ -25,14 +25,14 @@ data class MonitorForm(
 
 enum class MonitorSaveError { LABEL, HOLDER, TOKEN, THRESHOLD, NOT_A_TOKEN, NO_NETWORK, FAILED }
 
-/** The configured chain monitors, and creating, editing and deleting them. */
-class ChainMonitorsViewModel(
-    private val repository: ChainMonitorRepository,
+/** The configured monitors, and creating, editing and deleting them. */
+class MonitorsViewModel(
+    private val repository: MonitorRepository,
     private val fetcher: Erc20BalanceFetcher,
-    private val manager: ChainMonitorCheckManager
+    private val manager: MonitorCheckManager
 ) : ViewModel() {
 
-    val items: LiveData<List<ChainMonitor>> = repository.getAll()
+    val items: LiveData<List<Monitor>> = repository.getAll()
 
     /** What is wrong with the typed values themselves (no network involved), or null. */
     fun validate(form: MonitorForm): MonitorSaveError? = when {
@@ -48,7 +48,7 @@ class ChainMonitorsViewModel(
      * symbol and decimals are read from the chain first. [onDone] runs on the main thread with what went wrong,
      * or null once saved.
      */
-    fun save(existing: ChainMonitor?, form: MonitorForm, onDone: (MonitorSaveError?) -> Unit) {
+    fun save(existing: Monitor?, form: MonitorForm, onDone: (MonitorSaveError?) -> Unit) {
         validate(form)?.let { return onDone(it) }
         Thread {
             val result = saveSync(existing, form)
@@ -56,7 +56,7 @@ class ChainMonitorsViewModel(
         }.start()
     }
 
-    internal fun saveSync(existing: ChainMonitor?, form: MonitorForm): MonitorSaveError? {
+    internal fun saveSync(existing: Monitor?, form: MonitorForm): MonitorSaveError? {
         validate(form)?.let { return it }
         val label = form.label.trim()
         val holder = form.holder.trim()
@@ -131,13 +131,13 @@ class ChainMonitorsViewModel(
     }
 }
 
-class ChainMonitorsViewModelFactory(
-    private val repository: ChainMonitorRepository,
+class MonitorsViewModelFactory(
+    private val repository: MonitorRepository,
     private val fetcher: Erc20BalanceFetcher,
-    private val manager: ChainMonitorCheckManager
+    private val manager: MonitorCheckManager
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         @Suppress("UNCHECKED_CAST")
-        return ChainMonitorsViewModel(repository, fetcher, manager) as T
+        return MonitorsViewModel(repository, fetcher, manager) as T
     }
 }

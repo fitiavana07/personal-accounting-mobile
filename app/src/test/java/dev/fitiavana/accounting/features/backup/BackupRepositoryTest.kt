@@ -7,8 +7,8 @@ import dev.fitiavana.accounting.features.balances.AccountBalanceDao
 import dev.fitiavana.accounting.features.bankaccounts.BankAccount
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountDao
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountTransaction
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorDao
+import dev.fitiavana.accounting.features.monitors.Monitor
+import dev.fitiavana.accounting.features.monitors.MonitorDao
 import dev.fitiavana.accounting.features.accounts.AccountDao
 import dev.fitiavana.accounting.features.exchangerates.ExchangeRateCacheDao
 import dev.fitiavana.accounting.features.instruments.InstrumentDao
@@ -59,13 +59,13 @@ class BackupRepositoryTest {
     private lateinit var appSettingsDao: AppSettingsDao
     private lateinit var templateDao: TemplateDao
     private lateinit var alertDao: AlertDao
-    private lateinit var chainMonitorDao: ChainMonitorDao
+    private lateinit var monitorDao: MonitorDao
     private lateinit var bankAccountDao: BankAccountDao
 
     private val bankAccount = BankAccount("ba1", "BOA", -250L, 800L)
     private val bankTransaction = BankAccountTransaction("bt1", "ba1", -250L, "rent", 700L, 800L)
 
-    private val monitor = ChainMonitor(
+    private val monitor = Monitor(
         id = "cm1", label = "Vault", holderAddress = "0x" + "a".repeat(40), tokenAddress = "0x" + "b".repeat(40),
         tokenSymbol = "USDC", tokenDecimals = 6, threshold = "0.5", intervalMinutes = 30, createdAt = 700L
     )
@@ -127,14 +127,14 @@ class BackupRepositoryTest {
         appSettingsDao = mock()
         templateDao = mock()
         alertDao = mock()
-        chainMonitorDao = mock()
+        monitorDao = mock()
         bankAccountDao = mock()
         repository = BackupRepository(
             database, accountDao, instrumentDao, transactionDao, balanceDao,
-            exchangeRateCacheDao, appSettingsDao, templateDao, alertDao, chainMonitorDao, bankAccountDao, inlineTracker()
+            exchangeRateCacheDao, appSettingsDao, templateDao, alertDao, monitorDao, bankAccountDao, inlineTracker()
         )
         whenever(alertDao.getAllSync()).thenReturn(listOf(alert))
-        whenever(chainMonitorDao.getAllSync()).thenReturn(listOf(monitor))
+        whenever(monitorDao.getAllSync()).thenReturn(listOf(monitor))
         whenever(bankAccountDao.getAllAccountsSync()).thenReturn(listOf(bankAccount))
         whenever(bankAccountDao.getAllTransactionsSync()).thenReturn(listOf(bankTransaction))
         whenever(templateDao.getAllTemplatesSync()).thenReturn(listOf(template))
@@ -341,45 +341,56 @@ class BackupRepositoryTest {
         verify(alertDao).insertAll(emptyList())
     }
 
-    // --- chain monitors ---
+    // --- monitors ---
 
     @Test
-    fun `export includes the chain monitors but not their device-local state`() {
+    fun `export includes the monitors but not their device-local state`() {
         val json = JSONObject(repository.export())
 
-        val monitors = json.getJSONArray("chainMonitors")
+        val monitors = json.getJSONArray("monitors")
         assertEquals(1, monitors.length())
         assertEquals("cm1", monitors.getJSONObject(0).getString("id"))
         assertEquals("0.5", monitors.getJSONObject(0).getString("threshold"))
-        assertTrue(!json.has("chainMonitorStates"))
-        verify(chainMonitorDao, never()).getAllStatesSync()
+        assertTrue(!json.has("monitorStates"))
+        verify(monitorDao, never()).getAllStatesSync()
     }
 
     @Test
-    fun `restore round trip reproduces the chain monitors`() {
+    fun `restore round trip reproduces the monitors`() {
         repository.restore(repository.export())
 
-        verify(chainMonitorDao).insertAll(listOf(monitor))
+        verify(monitorDao).insertAll(listOf(monitor))
     }
 
     @Test
-    fun `restore replaces the chain monitors`() {
+    fun `restore replaces the monitors`() {
         repository.restore(repository.export())
 
-        val order = inOrder(chainMonitorDao)
-        order.verify(chainMonitorDao).deleteAll()
-        order.verify(chainMonitorDao).insertAll(any())
+        val order = inOrder(monitorDao)
+        order.verify(monitorDao).deleteAll()
+        order.verify(monitorDao).insertAll(any())
     }
 
     @Test
-    fun `restore tolerates a backup without chain monitors`() {
+    fun `restore tolerates a backup without monitors`() {
         val json = JSONObject(repository.export())
-        json.remove("chainMonitors")
+        json.remove("monitors")
 
         val result = repository.restore(json.toString())
 
         assertTrue(result is RestoreResult.Success)
-        verify(chainMonitorDao).insertAll(emptyList())
+        verify(monitorDao).insertAll(emptyList())
+    }
+
+    @Test
+    fun `restore reads the monitors of a backup made under the old chainMonitors key`() {
+        val json = JSONObject(repository.export())
+        json.put("chainMonitors", json.remove("monitors"))
+
+        val result = repository.restore(json.toString())
+
+        assertTrue(result is RestoreResult.Success)
+        verify(monitorDao).insertAll(listOf(monitor))
     }
 
     // --- bank accounts ---

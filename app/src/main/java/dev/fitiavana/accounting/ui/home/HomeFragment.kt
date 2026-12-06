@@ -18,7 +18,7 @@ import dev.fitiavana.accounting.AppContainer
 import dev.fitiavana.accounting.R
 import dev.fitiavana.accounting.ui.alerts.AlertsActivity
 import dev.fitiavana.accounting.ui.bankaccounts.BankAccountsActivity
-import dev.fitiavana.accounting.ui.chainmonitors.ChainMonitorsActivity
+import dev.fitiavana.accounting.ui.monitors.MonitorsActivity
 import dev.fitiavana.accounting.ui.cexprices.CexPricesActivity
 import dev.fitiavana.accounting.ui.earn.EarnActivity
 import dev.fitiavana.accounting.ui.common.ReportAdapter
@@ -65,7 +65,7 @@ class HomeFragment : Fragment() {
                 container.p2pPriceRepository,
                 container.rateRefresher,
                 container.alertCheckManager,
-                container.chainMonitorCheckManager
+                container.monitorCheckManager
             )
         ).get(HomeViewModel::class.java)
 
@@ -89,11 +89,11 @@ class HomeFragment : Fragment() {
             onMonthlyExpensesClick = { showEditMonthlyExpensesDialog() },
             onEarnClick = { startActivity(EarnActivity.intent(requireContext())) },
             onAlertsClick = { startActivity(AlertsActivity.intent(requireContext())) },
-            onMonitorsClick = { startActivity(ChainMonitorsActivity.intent(requireContext())) },
+            onMonitorsClick = { startActivity(MonitorsActivity.intent(requireContext())) },
             onBankAccountsClick = { startActivity(BankAccountsActivity.intent(requireContext())) }
         )
         p2pPricesAdapter = HomeP2pPricesAdapter { showP2pFilterDialog() }
-        monitorsAdapter = HomeMonitorsAdapter { startActivity(ChainMonitorsActivity.intent(requireContext())) }
+        monitorsAdapter = HomeMonitorsAdapter { startActivity(MonitorsActivity.intent(requireContext())) }
         emergencyFundAdapter = EmergencyFundAdapter()
         incomeToExpensesAdapter = IncomeToExpensesAdapter()
         noteAdapter = HomeNoteAdapter()

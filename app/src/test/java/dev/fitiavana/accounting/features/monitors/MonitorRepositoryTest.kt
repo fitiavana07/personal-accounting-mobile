@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import dev.fitiavana.accounting.db.AppDatabase
 import dev.fitiavana.accounting.db.inMemoryDatabase
@@ -19,10 +19,10 @@ import org.robolectric.annotation.Config
 /** Monitors are stamped and tombstoned like every other synced record; their state is not. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [21])
-class ChainMonitorRepositoryTest {
+class MonitorRepositoryTest {
     private lateinit var db: AppDatabase
     private lateinit var tracker: ChangeTracker
-    private lateinit var repository: ChainMonitorRepository
+    private lateinit var repository: MonitorRepository
     private var now = 1_000L
     private var ids = 0
 
@@ -32,15 +32,15 @@ class ChainMonitorRepositoryTest {
     fun setUp() {
         db = inMemoryDatabase()
         tracker = ChangeTracker.forDatabase(db, "dev") { now }
-        repository = ChainMonitorRepository(
-            db.chainMonitorDao(), tracker, clock = { now }, idGenerator = { "id${ids++}" }
+        repository = MonitorRepository(
+            db.monitorDao(), tracker, clock = { now }, idGenerator = { "id${ids++}" }
         )
     }
 
     @After
     fun tearDown() = db.close()
 
-    private fun key(id: String) = RecordKey(SyncKind.CHAIN_MONITOR, id)
+    private fun key(id: String) = RecordKey(SyncKind.MONITOR, id)
 
     private fun create(label: String = "Acres 40 available", threshold: String = "0") = repository.create(
         label, "0xB99B6dF96d4d5448cC0a5B3e0ef7896df9507Cf5", "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",

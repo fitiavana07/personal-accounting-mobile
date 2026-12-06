@@ -1,9 +1,9 @@
-package dev.fitiavana.accounting.features.chainmonitors
+package dev.fitiavana.accounting.features.monitors
 
 import java.math.BigDecimal
 
 /** A monitor whose balance went above its threshold, with that balance in token units. */
-data class FiredMonitor(val monitor: ChainMonitor, val balance: BigDecimal)
+data class FiredMonitor(val monitor: Monitor, val balance: BigDecimal)
 
 /** What a check decided: the monitors to notify, and the states that changed and must be saved. */
 data class MonitorEvaluation(val fired: List<FiredMonitor>, val states: List<MonitorState>)
@@ -18,7 +18,7 @@ object MonitorEvaluator {
     private const val EARLY_SLACK_MILLIS = 60_000L
 
     fun evaluate(
-        monitors: List<ChainMonitor>,
+        monitors: List<Monitor>,
         balances: Map<String, BigDecimal?>,
         states: Map<String, MonitorState>,
         now: Long
@@ -36,7 +36,7 @@ object MonitorEvaluator {
         return MonitorEvaluation(fired, changed)
     }
 
-    fun isDue(monitor: ChainMonitor, state: MonitorState?, now: Long): Boolean {
+    fun isDue(monitor: Monitor, state: MonitorState?, now: Long): Boolean {
         if (state == null || state.signature != monitor.signature) return true
         return now - state.lastCheckedAt >= monitor.intervalMinutes * 60_000L - EARLY_SLACK_MILLIS
     }

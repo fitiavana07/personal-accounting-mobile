@@ -7,7 +7,7 @@ import dev.fitiavana.accounting.features.accounts.AccountRepository
 import dev.fitiavana.accounting.features.alerts.AlertRepository
 import dev.fitiavana.accounting.features.balances.BalanceRepository
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountRepository
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitorRepository
+import dev.fitiavana.accounting.features.monitors.MonitorRepository
 import dev.fitiavana.accounting.features.instruments.InstrumentRepository
 import dev.fitiavana.accounting.features.settings.AppSettingsRepository
 import dev.fitiavana.accounting.features.templates.TemplateRepository
@@ -22,8 +22,8 @@ class SyncDevice(val id: String, var now: Long = 1_000L, failOnRecalculate: Bool
     val transactions = TransactionRepository(db.transactionDao(), tracker)
     val templates = TemplateRepository(db.templateDao(), tracker, clock = { 1L }, idGenerator = IdSequence(id)::next)
     val alerts = AlertRepository(db.alertDao(), tracker, clock = { 1L }, idGenerator = IdSequence("$id-alert")::next)
-    val chainMonitors = ChainMonitorRepository(
-        db.chainMonitorDao(), tracker, clock = { 1L }, idGenerator = IdSequence("$id-monitor")::next
+    val monitors = MonitorRepository(
+        db.monitorDao(), tracker, clock = { 1L }, idGenerator = IdSequence("$id-monitor")::next
     )
     val bankAccounts = BankAccountRepository(
         db.bankAccountDao(), tracker, clock = { 1L }, idGenerator = IdSequence("$id-bank")::next
@@ -42,7 +42,7 @@ class SyncDevice(val id: String, var now: Long = 1_000L, failOnRecalculate: Bool
         transactionDao = db.transactionDao(),
         templateDao = db.templateDao(),
         alertDao = db.alertDao(),
-        chainMonitorDao = db.chainMonitorDao(),
+        monitorDao = db.monitorDao(),
         bankAccountDao = db.bankAccountDao(),
         appSettingsDao = db.appSettingsDao(),
         schemaVersion = schemaVersion,

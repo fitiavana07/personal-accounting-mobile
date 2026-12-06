@@ -85,7 +85,7 @@
             android:parentActivityName=".ui.bankaccounts.BankAccountDetailActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.chainmonitors.ChainMonitorsActivity"
+            android:name=".ui.monitors.MonitorsActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity"
             android:windowSoftInputMode="adjustResize" />
@@ -115,7 +115,7 @@
             android:name=".features.alerts.AlertCheckReceiver"
             android:exported="false" />
         <receiver
-            android:name=".features.chainmonitors.ChainMonitorCheckReceiver"
+            android:name=".features.monitors.MonitorCheckReceiver"
             android:exported="false" />
         <receiver
             android:name=".features.backup.BootReceiver"

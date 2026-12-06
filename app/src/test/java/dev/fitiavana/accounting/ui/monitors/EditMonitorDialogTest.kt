@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.ui.chainmonitors
+package dev.fitiavana.accounting.ui.monitors
 
 import android.view.ContextThemeWrapper
 import android.widget.RadioGroup
@@ -7,7 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import dev.fitiavana.accounting.R
-import dev.fitiavana.accounting.features.chainmonitors.ChainMonitor
+import dev.fitiavana.accounting.features.monitors.Monitor
 import dev.fitiavana.accounting.network.evm.Erc20Codec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,7 +22,7 @@ import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [21])
-class EditChainMonitorDialogTest {
+class EditMonitorDialogTest {
 
     private val vault = "0xB99B6dF96d4d5448cC0a5B3e0ef7896df9507Cf5"
     private val context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.Theme_Accounting)
@@ -30,8 +30,8 @@ class EditChainMonitorDialogTest {
     private var saved: MonitorForm? = null
     private var done: ((MonitorSaveError?) -> Unit)? = null
 
-    private fun show(existing: ChainMonitor?): AlertDialog {
-        EditChainMonitorDialog.show(context, existing) { form, onDone ->
+    private fun show(existing: Monitor?): AlertDialog {
+        EditMonitorDialog.show(context, existing) { form, onDone ->
             saved = form
             done = onDone
         }
@@ -58,7 +58,7 @@ class EditChainMonitorDialogTest {
 
     @Test
     fun `editing shows the monitor's values`() {
-        val monitor = ChainMonitor("m", "Vault", vault, Erc20Codec.BASE_USDC, "USDC", 6, "2.5", 30, 1L)
+        val monitor = Monitor("m", "Vault", vault, Erc20Codec.BASE_USDC, "USDC", 6, "2.5", 30, 1L)
 
         val dialog = show(monitor)
 

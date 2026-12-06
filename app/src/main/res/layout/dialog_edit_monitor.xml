@@ -19,7 +19,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:hint="@string/chain_monitor_field_label">
+            android:hint="@string/monitor_field_label">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/input_monitor_label"
@@ -37,8 +37,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:hint="@string/chain_monitor_field_holder"
-            app:helperText="@string/chain_monitor_holder_helper">
+            android:hint="@string/monitor_field_holder"
+            app:helperText="@string/monitor_holder_helper">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/input_monitor_holder"
@@ -56,8 +56,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:hint="@string/chain_monitor_field_token"
-            app:helperText="@string/chain_monitor_token_helper">
+            android:hint="@string/monitor_field_token"
+            app:helperText="@string/monitor_token_helper">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/input_monitor_token"
@@ -75,8 +75,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:hint="@string/chain_monitor_field_threshold"
-            app:helperText="@string/chain_monitor_threshold_helper">
+            android:hint="@string/monitor_field_threshold"
+            app:helperText="@string/monitor_threshold_helper">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/input_monitor_threshold"
@@ -101,14 +101,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:checked="true"
-                android:text="@string/chain_monitor_interval_15" />
+                android:text="@string/monitor_interval_15" />
 
             <RadioButton
                 android:id="@+id/radio_monitor_30"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/chain_monitor_interval_30" />
+                android:text="@string/monitor_interval_30" />
 
         </RadioGroup>
 
