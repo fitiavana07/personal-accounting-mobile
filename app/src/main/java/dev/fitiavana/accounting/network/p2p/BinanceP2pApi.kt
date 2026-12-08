@@ -16,6 +16,7 @@ data class P2pPaymentMethod(val identifier: String, val name: String)
  */
 data class P2pAd(
     val price: Double,
+    val advNo: String? = null,
     val minLimit: Long? = null,
     val maxLimit: Long? = null,
     val advertiser: String? = null
@@ -25,6 +26,7 @@ data class P2pAd(
 object BinanceP2pApi {
     const val URL = "https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search"
     const val FILTER_CONDITIONS_URL = "https://p2p.binance.com/bapi/c2c/v2/public/c2c/adv/filter-conditions"
+    private const val DETAIL_URL = "https://p2p.binance.com/bapi/c2c/v2/public/c2c/adv/selected-adv/"
     private const val SUCCESS_CODE = "000000"
 
     /** [payType] restricts the search to ads accepting that payment method identifier; null means any. */
@@ -42,6 +44,9 @@ object BinanceP2pApi {
             .put("shieldMerchantAds", false)
             .toString()
 
+    /** Full details of one ad; unlike the search results, they include the buyer conditions. */
+    fun detailUrl(advNo: String): String = DETAIL_URL + advNo
+
     fun filterConditionsBody(fiat: String): String = JSONObject().put("fiat", fiat).toString()
 
     /** Ads in the order Binance ranks them (best first). Ads without a numeric price are skipped. */
@@ -54,6 +59,7 @@ object BinanceP2pApi {
             val price = adv.optString("price", "").toDoubleOrNull() ?: return@mapNotNull null
             P2pAd(
                 price = price,
+                advNo = adv.optString("advNo", "").takeIf { it.isNotEmpty() },
                 minLimit = amount(adv, "minSingleTransAmount"),
                 // The dynamic max is what Binance's app shows: the configured max capped by the ad's remaining stock.
                 maxLimit = amount(adv, "dynamicMaxSingleTransAmount") ?: amount(adv, "maxSingleTransAmount"),
@@ -61,6 +67,15 @@ object BinanceP2pApi {
             )
         }
     }
+
+    /**
+     * The BTC the counterparty must hold to trade with an ad (`buyerBtcPositionLimit`), from an ad detail
+     * response; null when the ad sets no such condition.
+     */
+    @Throws(IOException::class)
+    fun parseBuyerBtcPositionLimit(json: String): Double? =
+        dataOf(json).optJSONObject("data")?.optJSONObject("adv")
+            ?.optString("buyerBtcPositionLimit", "")?.toDoubleOrNull()
 
     /** Payment methods offered for the fiat of a filter-conditions response. */
     @Throws(IOException::class)

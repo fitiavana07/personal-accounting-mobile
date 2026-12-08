@@ -16,6 +16,16 @@ USDT/MGA on Binance P2P.
 - Prices are not persisted. Fiat/asset/row count are `HttpP2pPriceFetcher` constructor defaults (`MGA`, `USDT`, 3).
 - The endpoint is unofficial; if Binance changes it, the block shows "–".
 
+## BTC position filter
+
+Ads whose `buyerBtcPositionLimit` is 1 or more (counterparty must hold that much BTC) are hidden. The search
+response never carries that field, so `HttpP2pPriceFetcher` requests 10 candidates, then fetches each one's detail
+(`GET .../public/c2c/adv/selected-adv/{advNo}`), best first, until 3 ads are kept (so usually only a few detail
+calls). Only if all 10 are filtered out does it search again for 20 and check ranks 11–20 (the first 10 are not
+fetched again). So fewer than 3 ads can be shown when only some of the 10 pass. An ad whose detail call fails or
+has no limit is kept. This applies to every user of the fetcher (home
+block and Binance P2P monitors).
+
 ## Ad line
 
 One line per ad: price (bold), advertiser name, then `min–max` (compact MGA limits) at the end of the line. The

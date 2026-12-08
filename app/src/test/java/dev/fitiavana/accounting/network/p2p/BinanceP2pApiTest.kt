@@ -148,4 +148,40 @@ class BinanceP2pApiTest {
             assertFalse(e.message.isNullOrEmpty())
         }
     }
+
+    @Test
+    fun `parses the ad number`() {
+        val json = """{"code":"000000","data":[{"adv":{"advNo":"123","price":"4600"}}]}"""
+
+        assertEquals("123", BinanceP2pApi.parseAds(json).single().advNo)
+    }
+
+    @Test
+    fun `detail url targets the ad number`() {
+        assertTrue(BinanceP2pApi.detailUrl("123").endsWith("/public/c2c/adv/selected-adv/123"))
+    }
+
+    @Test
+    fun `parses the buyer BTC position limit from an ad detail`() {
+        val json = """{"code":"000000","data":{"adv":{"buyerBtcPositionLimit":"1.00000000"}}}"""
+
+        assertEquals(1.0, BinanceP2pApi.parseBuyerBtcPositionLimit(json)!!, 0.0)
+    }
+
+    @Test
+    fun `buyer BTC position limit is null when the detail has none`() {
+        val json = """{"code":"000000","data":{"adv":{"buyerBtcPositionLimit":null}}}"""
+
+        assertNull(BinanceP2pApi.parseBuyerBtcPositionLimit(json))
+    }
+
+    @Test
+    fun `detail error code is reported as IOException`() {
+        try {
+            BinanceP2pApi.parseBuyerBtcPositionLimit("""{"code":"000002","message":"nope","data":null}""")
+            fail("Expected IOException")
+        } catch (e: IOException) {
+            assertFalse(e.message.isNullOrEmpty())
+        }
+    }
 }
