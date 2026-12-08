@@ -7,6 +7,12 @@ Versions are numbered by `scripts/release.sh`.
 
 ## [Unreleased]
 
+## [1.68] - 2026-12-08
+
+### Added
+
+- p2p: hide ads requiring 1 BTC or more from buyers
+
 ## [1.67] - 2026-12-06
 
 ### Added
@@ -565,7 +571,8 @@ Versions are numbered by `scripts/release.sh`.
 
 - Maintenance and internal changes.
 
-[Unreleased]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.67...HEAD
+[Unreleased]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.68...HEAD
+[1.68]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.67...v1.68
 [1.67]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.66...v1.67
 [1.66]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.65...v1.66
 [1.65]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.64...v1.65
