@@ -55,6 +55,9 @@ class BusinessSyncSettingsStore(
         return true
     }
 
+    /** Forgets everything: the URL, the token, the cursor and the last result. */
+    fun clear() = edit { clear() }
+
     // commit(): do not rely on the asynchronous write, the cursor must not be lost with the data it covers.
     private fun edit(change: SharedPreferences.Editor.() -> Unit) {
         prefs.edit().apply(change).commit()

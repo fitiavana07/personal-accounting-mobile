@@ -38,6 +38,7 @@ import dev.fitiavana.accounting.ui.reports.ReportsFragment
 import dev.fitiavana.accounting.ui.cloudbackup.CloudBackupActivity
 import dev.fitiavana.accounting.ui.cloudbackup.CloudBackupViewModel
 import dev.fitiavana.accounting.ui.cloudbackup.CloudBackupViewModelFactory
+import dev.fitiavana.accounting.ui.sync.BusinessSyncActivity
 import dev.fitiavana.accounting.ui.sync.SyncActivity
 import dev.fitiavana.accounting.ui.transactions.AddTransactionActivity
 import dev.fitiavana.accounting.ui.transactions.TransactionsFragment
@@ -207,6 +208,10 @@ class MainActivity : AppCompatActivity() {
                 return true
             }
 
+            R.id.action_business_sync -> {
+                startActivity(BusinessSyncActivity.intent(this))
+                return true
+            }
             R.id.action_sync -> {
                 startActivity(SyncActivity.intent(this))
                 return true

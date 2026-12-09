@@ -176,6 +176,22 @@ class BusinessSyncSettingsStoreTest {
     }
 
     @Test
+    fun `clear forgets everything`() {
+        val store = store()
+        store.setApiUrl("https://biz.example.com")
+        store.setToken(token)
+        store.cursor = 9
+        store.lastResult = BusinessSyncResult(1, BusinessSyncStatus.SYNCED)
+
+        store.clear()
+
+        assertNull(store().apiUrl)
+        assertNull(store().token)
+        assertEquals(0L, store().cursor)
+        assertNull(store().lastResult)
+    }
+
+    @Test
     fun `a failed result keeps its message and can be cleared`() {
         val store = store()
         store.lastResult = BusinessSyncResult(5, BusinessSyncStatus.UNAVAILABLE, message = "HTTP 503")

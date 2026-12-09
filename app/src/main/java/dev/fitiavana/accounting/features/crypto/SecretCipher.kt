@@ -68,5 +68,8 @@ private object UnavailableSecretCipher : SecretCipher {
     override fun open(sealed: String): String? = null
 }
 
+/** Whether a secret can be sealed on this Android version (the AndroidKeyStore has AES from API 23). */
+fun isSecretSealingSupported(sdkInt: Int = Build.VERSION.SDK_INT): Boolean = sdkInt >= 23
+
 fun openSecretCipher(alias: String): SecretCipher =
-    if (Build.VERSION.SDK_INT >= 23) KeystoreSecretCipher(alias) else UnavailableSecretCipher
+    if (isSecretSealingSupported()) KeystoreSecretCipher(alias) else UnavailableSecretCipher

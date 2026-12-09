@@ -28,6 +28,11 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_business_sync"
+        android:title="@string/action_business_sync"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_instruments"
         android:title="@string/instruments"
         app:showAsAction="never" />

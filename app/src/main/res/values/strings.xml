@@ -289,6 +289,39 @@
     <string name="cex_pair_format">%1$s / %2$s</string>
     <string name="cex_spread_format">Spread %1$s</string>
 
+    <!-- Sync with business-app -->
+    <string name="action_business_sync">Sync with business-app</string>
+    <string name="biz_sync_unsupported">Sync with business-app needs Android 6.0 or newer.</string>
+    <string name="biz_sync_intro">Keeps your instruments and accounts in step with business-app. Copy the API URL and the API token from business-app\'s Settings.</string>
+    <string name="biz_sync_url_title">API URL</string>
+    <string name="biz_sync_url_hint">https://biz.example.com</string>
+    <string name="biz_sync_url_error">Enter the base URL, for example https://biz.example.com, without a path.</string>
+    <string name="biz_sync_token_title">API token</string>
+    <string name="biz_sync_token_hint">bza_…</string>
+    <string name="biz_sync_token_current">Token: %1$s…</string>
+    <string name="biz_sync_token_none">No token yet.</string>
+    <string name="biz_sync_token_error">The token starts with bza_ and has 43 more characters.</string>
+    <string name="biz_sync_save">Save</string>
+    <string name="biz_sync_cleartext_note">This address does not use HTTPS: the token and your data travel unencrypted. Use it only on a local network you trust.</string>
+    <string name="biz_sync_cleartext_title">Use plain HTTP?</string>
+    <string name="biz_sync_cleartext_confirm">Use HTTP</string>
+    <string name="biz_sync_now">Sync now</string>
+    <string name="biz_sync_syncing">Syncing…</string>
+    <string name="biz_sync_last_title">Last attempt</string>
+    <string name="biz_sync_never">Not synchronised yet.</string>
+    <string name="biz_sync_status_synced">Synchronised on %1$s.</string>
+    <string name="biz_sync_status_not_configured">Enter the API URL and the token first.</string>
+    <string name="biz_sync_status_token_rejected">The token was refused: it may have been disabled or regenerated. Copy a new token from business-app\'s Settings and save it here.</string>
+    <string name="biz_sync_status_bad_request">The server refused the request, which is a bug of the app. It is not retried. %1$s</string>
+    <string name="biz_sync_status_unavailable">The server could not be reached. Nothing was lost: try again later. %1$s</string>
+    <string name="biz_sync_status_apply_failed">The answer of the server could not be applied, so nothing was changed. %1$s</string>
+    <string name="biz_sync_rejected_title">Not accepted by the server:</string>
+    <string name="biz_sync_rejected_duplicate_name">Rename this account, then sync again. %1$s</string>
+    <string name="biz_sync_rejected_in_use">Kept, because it is still in use. %1$s</string>
+    <string name="biz_sync_rejected_unknown_instrument">Its instrument is unknown to the server. Fix the instrument, then sync again. %1$s</string>
+    <string name="biz_sync_rejected_invalid">Invalid: edit it, then sync again. %1$s</string>
+    <string name="biz_sync_rejected_other">%1$s</string>
+
     <!-- Sync with other devices -->
     <string name="sync">Sync</string>
     <string name="sync_this_device">This device</string>

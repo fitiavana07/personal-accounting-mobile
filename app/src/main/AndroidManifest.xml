@@ -95,6 +95,12 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity
+            android:name=".ui.sync.BusinessSyncActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ui.sync.SyncActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity"

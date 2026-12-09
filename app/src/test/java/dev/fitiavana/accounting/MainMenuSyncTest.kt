@@ -26,4 +26,16 @@ class MainMenuSyncTest {
         assertNotNull(item)
         assertEquals(context.getString(R.string.sync), item.title.toString())
     }
+
+    @Test
+    fun `the overflow menu offers sync with business-app`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val menu = PopupMenu(context, View(context)).menu
+        MenuInflater(context).inflate(R.menu.menu_main, menu)
+
+        val item = menu.findItem(R.id.action_business_sync)
+
+        assertNotNull(item)
+        assertEquals(context.getString(R.string.action_business_sync), item.title.toString())
+    }
 }
