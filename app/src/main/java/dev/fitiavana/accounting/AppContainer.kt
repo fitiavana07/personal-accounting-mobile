@@ -44,10 +44,10 @@ import dev.fitiavana.accounting.features.cloudbackup.AndroidCloudBackupNotifier
 import dev.fitiavana.accounting.features.cloudbackup.CloudBackupManager
 import dev.fitiavana.accounting.features.cloudbackup.CloudBackupRepository
 import dev.fitiavana.accounting.features.cloudbackup.ConnectivityNetworkChecker
-import dev.fitiavana.accounting.features.cloudbackup.SecretCipher
+import dev.fitiavana.accounting.features.crypto.SecretCipher
 import dev.fitiavana.accounting.features.cloudbackup.SharedPreferencesCloudBackupStore
 import dev.fitiavana.accounting.features.cloudbackup.openCloudFolder
-import dev.fitiavana.accounting.features.cloudbackup.openSecretCipher
+import dev.fitiavana.accounting.features.crypto.openSecretCipher
 import dev.fitiavana.accounting.features.sync.SyncSettingsStore
 import dev.fitiavana.accounting.features.templates.TemplateRepository
 import dev.fitiavana.accounting.features.transactions.TransactionRepository

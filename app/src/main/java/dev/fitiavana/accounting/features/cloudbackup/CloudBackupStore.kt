@@ -1,6 +1,7 @@
 package dev.fitiavana.accounting.features.cloudbackup
 
 import android.content.SharedPreferences
+import dev.fitiavana.accounting.features.crypto.SecretCipher
 
 /**
  * What Cloud Backup remembers on this installation: the chosen folder, the passphrase, and how the last

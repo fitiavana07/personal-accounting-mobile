@@ -1,4 +1,4 @@
-package dev.fitiavana.accounting.features.cloudbackup
+package dev.fitiavana.accounting.features.crypto
 
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
@@ -62,9 +62,9 @@ class KeystoreSecretCipher(private val alias: String) : SecretCipher {
     }
 }
 
-/** For Android below 6.0, where Cloud Backup is unavailable and no passphrase can have been stored. */
+/** For Android below 6.0, where no secret can be sealed, so features that store one are unavailable. */
 private object UnavailableSecretCipher : SecretCipher {
-    override fun seal(plain: String): String = throw IllegalStateException("Cloud Backup needs Android 6.0 or newer")
+    override fun seal(plain: String): String = throw IllegalStateException("Sealing a secret needs Android 6.0 or newer")
     override fun open(sealed: String): String? = null
 }
 

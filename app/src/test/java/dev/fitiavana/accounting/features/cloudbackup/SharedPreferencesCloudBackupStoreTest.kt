@@ -2,6 +2,7 @@ package dev.fitiavana.accounting.features.cloudbackup
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import dev.fitiavana.accounting.features.crypto.SecretCipher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

@@ -1,6 +1,6 @@
 package dev.fitiavana.accounting
 
-import dev.fitiavana.accounting.features.cloudbackup.SecretCipher
+import dev.fitiavana.accounting.features.crypto.SecretCipher
 
 /** Robolectric has no AndroidKeyStore: tests that go through [AppContainer] seal secrets with this instead. */
 class InMemorySecretCipher : SecretCipher {

@@ -43,7 +43,7 @@ or guarded by `SDK_INT >= 23`.
 | `CloudBackupRepository` | The connected folder: connect/disconnect, upload, read, prune, list. |
 | `CloudFolder` / `SafCloudFolder` | The folder as a small interface; the SAF implementation uses `DocumentsContract` (no `androidx.documentfile`). Every failure is an `IOException`. |
 | `CloudBackupStore` / `SharedPreferencesCloudBackupStore` | Prefs file `cloud_backup`: folder uri and name, enabled, passphrase, last success, last error, failure count. |
-| `SecretCipher` / `KeystoreSecretCipher` | Seals the passphrase with an AES-256-GCM key in the AndroidKeyStore. If the key is lost the passphrase reads as missing and must be typed again. |
+| `SecretCipher` / `KeystoreSecretCipher` (in `features/crypto`) | Seals the passphrase with an AES-256-GCM key in the AndroidKeyStore. If the key is lost the passphrase reads as missing and must be typed again. |
 | `AlarmManagerCloudBackupScheduler`, `CloudBackupReceiver` | Its own alarm (request code 1, action `...CLOUD_BACKUP`), `goAsync()` + a background thread. `BootReceiver` also re-arms it. |
 | `ConnectivityNetworkChecker` | `activeNetwork` has the internet capability. Only a cheap pre-check. |
 | `AndroidCloudBackupNotifier` | Failure notification on its own channel; tap opens the screen. |
