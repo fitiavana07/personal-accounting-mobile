@@ -121,6 +121,9 @@ and backup JSON, and adds `monitors.type` (default `DEFI`) and the nullable `mon
 gains `type` and `side`; a row without them is a DeFi monitor). A restore still reads the old `chainMonitors`
 backup key. Peers on schema 27 and 28 refuse to
 sync until both are updated.
+Schema version 29 adds `server_sync_meta` (`MIGRATION_28_29`), the stamps business-app acknowledged
+(see `business-sync.md`); it is device-local and not synced, but peers on schema 28 and 29 refuse to sync
+until both are updated.
 
 ## Where each part lives (`features/sync/`, UI in `ui/sync/`)
 

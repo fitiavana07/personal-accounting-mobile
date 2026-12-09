@@ -165,6 +165,10 @@ section added per release by `scripts/release.sh`) and the Release notes screen
 that shows it. Never modify CHANGELOG.md by yourself, it's the role of the
 developer to modify it using scripts.
 
+See `docs/business-sync.md` for the sync of instruments and accounts with a
+business-app server (URL + sealed token, stamps acknowledged by the server,
+cursor, rejected records, http warning, Android 6.0+ only).
+
 See `docs/p2p-sync.md` for peer-to-peer sync over the local Wi-Fi (what syncs,
 stamps and tombstones, merge and repair, the protocol, and why debug and
 release builds never see each other). **Every write to a synced table (
