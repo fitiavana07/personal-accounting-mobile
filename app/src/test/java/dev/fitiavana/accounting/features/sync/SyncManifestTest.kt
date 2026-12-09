@@ -25,3 +25,17 @@ class SyncManifestTest {
         assertTrue(requested.contains("android.permission.CHANGE_WIFI_MULTICAST_STATE"))
     }
 }
+
+/** business-app may be reached over plain http on a local network, which Android blocks by default from API 28. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28]) // the attribute exists from API 23, older parsers ignore it
+class CleartextManifestTest {
+    @Test
+    fun `the application allows cleartext traffic for http business-app URLs`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+
+        val flags = context.packageManager.getApplicationInfo(context.packageName, 0).flags
+
+        assertTrue(flags and android.content.pm.ApplicationInfo.FLAG_USES_CLEARTEXT_TRAFFIC != 0)
+    }
+}
