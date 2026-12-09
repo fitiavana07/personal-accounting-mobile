@@ -27,6 +27,8 @@ import dev.fitiavana.accounting.features.settings.AppSettings
 import dev.fitiavana.accounting.features.settings.AppSettingsDao
 import dev.fitiavana.accounting.features.sync.SyncDao
 import dev.fitiavana.accounting.features.sync.SyncMetaDao
+import dev.fitiavana.accounting.features.sync.ServerSyncMetaDao
+import dev.fitiavana.accounting.features.sync.ServerSyncMetaRow
 import dev.fitiavana.accounting.features.sync.SyncMetaRow
 import dev.fitiavana.accounting.features.templates.TemplateDao
 import dev.fitiavana.accounting.features.templates.TemplateEntry
@@ -38,7 +40,7 @@ import dev.fitiavana.accounting.features.transactions.TransactionEntry
 @Database(
     entities = [Account::class, Transaction::class, TransactionEntry::class,
         AccountBalance::class, Instrument::class, ExchangeRateCache::class, AppSettings::class,
-        TransactionTemplate::class, TemplateEntry::class, SyncMetaRow::class,
+        TransactionTemplate::class, TemplateEntry::class, SyncMetaRow::class, ServerSyncMetaRow::class,
         GainLossAlert::class, AlertState::class, Monitor::class, MonitorState::class,
         BankAccount::class, BankAccountTransaction::class],
     version = AppDatabase.SCHEMA_VERSION
@@ -52,13 +54,14 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun appSettingsDao(): AppSettingsDao
     abstract fun templateDao(): TemplateDao
     abstract fun syncMetaDao(): SyncMetaDao
+    abstract fun serverSyncMetaDao(): ServerSyncMetaDao
     abstract fun syncDao(): SyncDao
     abstract fun alertDao(): AlertDao
     abstract fun monitorDao(): MonitorDao
     abstract fun bankAccountDao(): BankAccountDao
 
     companion object {
-        const val SCHEMA_VERSION = 28
+        const val SCHEMA_VERSION = 29
 
         @Volatile
         private var instance: AppDatabase? = null
@@ -559,6 +562,24 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Adds `server_sync_meta`, the stamp business-app last acknowledged for each record. Existing
+         * records have none, so the first synchronisation sends everything. Internal so it can be
+         * checked against Room's generated schema.
+         */
+        internal val MIGRATION_28_29 = object : Migration(28, 29) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `server_sync_meta` (" +
+                            "`kind` TEXT NOT NULL, " +
+                            "`id` TEXT NOT NULL, " +
+                            "`stampTime` INTEGER NOT NULL, " +
+                            "`stampDevice` TEXT NOT NULL, " +
+                            "PRIMARY KEY(`kind`, `id`))"
+                )
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -593,7 +614,8 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_24_25,
                         MIGRATION_25_26,
                         MIGRATION_26_27,
-                        MIGRATION_27_28
+                        MIGRATION_27_28,
+                        MIGRATION_28_29
                     )
                     .build().also { instance = it }
             }
