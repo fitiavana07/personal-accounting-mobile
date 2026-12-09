@@ -53,6 +53,16 @@ class SyncBackupRulesTest {
 
         assertTrue(rules.contains("cloud-backup/$file"))
         assertTrue(rules.contains("device-transfer/$file"))
-        assertEquals(4, rules.size) // sync and cloud backup preferences, in both sections
+        assertEquals(6, rules.size) // sync, cloud backup and business-app preferences, in both sections
+    }
+
+    private val businessFile = "sharedpref:${BusinessSyncSettingsStore.PREFS_NAME}.xml"
+
+    @Test
+    fun `the business-app preferences (URL, sealed token, cursor) are out of every backup`() {
+        assertTrue(excludes(R.xml.backup_rules).contains("full-backup-content/$businessFile"))
+        val rules = excludes(R.xml.data_extraction_rules)
+        assertTrue(rules.contains("cloud-backup/$businessFile"))
+        assertTrue(rules.contains("device-transfer/$businessFile"))
     }
 }
