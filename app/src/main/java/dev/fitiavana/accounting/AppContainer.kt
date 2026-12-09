@@ -39,6 +39,9 @@ import dev.fitiavana.accounting.features.sync.WifiDiscoveryChannels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import dev.fitiavana.accounting.features.sync.BusinessSyncRepository
+import dev.fitiavana.accounting.features.sync.BusinessSyncSettingsStore
+import dev.fitiavana.accounting.features.sync.OkHttpBusinessSyncApi
 import dev.fitiavana.accounting.features.cloudbackup.AlarmManagerCloudBackupScheduler
 import dev.fitiavana.accounting.features.cloudbackup.AndroidCloudBackupNotifier
 import dev.fitiavana.accounting.features.cloudbackup.CloudBackupManager
@@ -185,6 +188,21 @@ class AppContainer private constructor(context: Context) {
             context.getSharedPreferences(SharedPreferencesBackupPrefsStore.PREFS_NAME, Context.MODE_PRIVATE)
         ),
         scheduler = AlarmManagerBackupScheduler(context)
+    )
+
+    val businessSyncSettings = BusinessSyncSettingsStore(
+        context.getSharedPreferences(BusinessSyncSettingsStore.PREFS_NAME, Context.MODE_PRIVATE),
+        secretCipherFactory("business_sync_token")
+    )
+
+    /** Keeps instruments and accounts in step with business-app, over the same shared HTTP client as the other fetchers. */
+    val businessSyncRepository = BusinessSyncRepository(
+        tracker = changeTracker,
+        sync = syncRepository,
+        acknowledged = database.serverSyncMetaDao(),
+        settings = businessSyncSettings,
+        api = OkHttpBusinessSyncApi(httpClient),
+        deviceId = syncSettingsStore::deviceId
     )
 
     val cloudBackupStore = SharedPreferencesCloudBackupStore(

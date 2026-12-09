@@ -6,7 +6,7 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-enum class BusinessSyncStatus { SYNCED, TOKEN_REJECTED, BAD_REQUEST, UNAVAILABLE, APPLY_FAILED }
+enum class BusinessSyncStatus { SYNCED, NOT_CONFIGURED, TOKEN_REJECTED, BAD_REQUEST, UNAVAILABLE, APPLY_FAILED }
 
 /** How the last attempt went; [rejected] lists the records business-app did not take. */
 data class BusinessSyncResult(

@@ -1,6 +1,8 @@
 package dev.fitiavana.accounting.features.sync
 
+import dev.fitiavana.accounting.features.accounts.Account
 import dev.fitiavana.accounting.features.accounts.AccountDao
+import dev.fitiavana.accounting.features.instruments.Instrument
 import dev.fitiavana.accounting.features.alerts.AlertDao
 import dev.fitiavana.accounting.features.bankaccounts.BankAccountDao
 import dev.fitiavana.accounting.features.monitors.MonitorDao
@@ -52,6 +54,43 @@ class SyncRepository(
         remote.violation()?.let { return ApplyResult.Rejected(it) }
         return try {
             tracker.inTransaction { merge(remote) }
+        } catch (e: Exception) {
+            ApplyResult.Rejected("The data could not be merged: ${e.message ?: "unknown error"}")
+        }
+    }
+
+    /**
+     * Merges records from a source that only knows instruments and accounts (business-app), by the
+     * same rules as [apply]: [alsoInTransaction] runs after the merge, in the same transaction, so what
+     * the caller records about the exchange lands with the data or not at all. The records need not
+     * be consistent with each other (an account may use an instrument that was not sent): the merged
+     * result is repaired and checked, as for a peer.
+     */
+    fun applyRecords(
+        instruments: List<Instrument>,
+        accounts: List<Account>,
+        meta: Map<RecordKey, Meta>,
+        alsoInTransaction: () -> Unit = {},
+    ): ApplyResult {
+        val remote = SyncSnapshot(
+            SyncData(
+                schemaVersion = schemaVersion,
+                instruments = instruments,
+                accounts = accounts,
+                transactions = emptyList(),
+                transactionEntries = emptyList(),
+                templates = emptyList(),
+                templateEntries = emptyList(),
+                alerts = emptyList(),
+                monitors = emptyList(),
+                settings = null,
+                bankAccounts = emptyList(),
+                bankAccountTransactions = emptyList(),
+            ),
+            meta,
+        )
+        return try {
+            tracker.inTransaction { merge(remote).also { alsoInTransaction() } }
         } catch (e: Exception) {
             ApplyResult.Rejected("The data could not be merged: ${e.message ?: "unknown error"}")
         }
