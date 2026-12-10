@@ -7,6 +7,22 @@ Versions are numbered by `scripts/release.sh`.
 
 ## [Unreleased]
 
+## [1.69] - 2026-12-10
+
+### Added
+
+- sync: map instruments and accounts to the business-app wire JSON
+- sync: store the stamps business-app acknowledged (schema 29)
+- sync: keep the business-app URL, sealed token and cursor in local settings
+- sync: add the business-app HTTP client
+- sync: allow cleartext traffic so business-app can be reached over http
+- sync: synchronise instruments and accounts with business-app
+- sync: add the Sync with business-app screen
+
+### Changed
+
+- crypto: move SecretCipher out of cloudbackup
+
 ## [1.68] - 2026-12-08
 
 ### Added
@@ -571,7 +587,8 @@ Versions are numbered by `scripts/release.sh`.
 
 - Maintenance and internal changes.
 
-[Unreleased]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.68...HEAD
+[Unreleased]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.69...HEAD
+[1.69]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.68...v1.69
 [1.68]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.67...v1.68
 [1.67]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.66...v1.67
 [1.66]: https://github.com/fitiavana07/personal-accounting-mobile/compare/v1.65...v1.66
